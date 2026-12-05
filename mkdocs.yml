@@ -44,6 +44,7 @@ nav:
   - Auth: auth.md
   - Security: security.md
   - Interfaces: interfaces.md
+  - Migrate: migrate.md
   - API ↗: https://api.lockerless.com/docs/
 
 markdown_extensions:
