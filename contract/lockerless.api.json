@@ -1,0 +1,608 @@
+{
+  "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
+  "service": "lockerless",
+  "version": "0.5.0",
+  "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
+  "base_url": "https://lockerless.com",
+  "identity": {
+    "provider": "https://personauth.com",
+    "web_client_id": "lockerless-com",
+    "cli_client_id": "lockerless-cli",
+    "service_token_prefix": "lk_svc_"
+  },
+  "dsl": {
+    "grammar": "<operation> (<key>=<value> | <key>=\"<quoted value>\")*",
+    "example": "lease.issue name=openrouter origin=https://openrouter.ai field=api_key purpose=\"oqllm chat\""
+  },
+  "operations": [
+    {
+      "id": "secret.list",
+      "method": "GET",
+      "path": "/api/v1/secrets",
+      "args": [],
+      "uri": "proc://lockerless/secrets/list",
+      "mcp": "lockerless_secret_list",
+      "skill": "secrets",
+      "principals": [
+        "person",
+        "service"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "List secret names, origins and field names (never values).",
+      "nl": {
+        "pl": [
+          "^(pokaż|pokaz|lista|wypisz)( wszystkie)? (hasła|hasla|sekrety|klucze)$"
+        ],
+        "en": [
+          "^(list|show)( all)? (secrets|passwords|keys)$"
+        ]
+      }
+    },
+    {
+      "id": "secret.put",
+      "method": "PUT",
+      "path": "/api/v1/secrets/{name}",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true,
+          "enum": [
+            "api_key",
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "value",
+          "required": true,
+          "secret": true
+        },
+        {
+          "name": "note",
+          "required": false
+        },
+        {
+          "name": "ttl_days",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/secrets/put",
+      "mcp": "lockerless_secret_put",
+      "skill": "secrets",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it).",
+      "nl": {
+        "pl": [
+          "^(zapisz|dodaj) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+) dla (?<origin>https://\\S+)$"
+        ],
+        "en": [
+          "^(save|add|store) (secret|password|key) (?<name>[A-Za-z0-9._:-]+) for (?<origin>https://\\S+)$"
+        ]
+      }
+    },
+    {
+      "id": "secret.get",
+      "method": "POST",
+      "path": "/api/v1/secrets/{name}/reveal",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": false,
+          "enum": [
+            "api_key",
+            "username",
+            "password"
+          ]
+        }
+      ],
+      "uri": "proc://lockerless/secrets/reveal",
+      "mcp": "lockerless_secret_get",
+      "skill": "secrets",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": true,
+      "summary": "Reveal one field to its owner (audited). Agents use lease.issue instead.",
+      "nl": {
+        "pl": [
+          "^(pokaż|pokaz|odkryj|podaj) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+)$"
+        ],
+        "en": [
+          "^(show|reveal|get) (secret|password|key) (?<name>[A-Za-z0-9._:-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "secret.delete",
+      "method": "DELETE",
+      "path": "/api/v1/secrets/{name}",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/secrets/delete",
+      "mcp": "lockerless_secret_delete",
+      "skill": "secrets",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Delete a secret with its grants.",
+      "nl": {
+        "pl": [
+          "^(usuń|usun|skasuj) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+)$"
+        ],
+        "en": [
+          "^(delete|remove) (secret|password|key) (?<name>[A-Za-z0-9._:-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "lease.issue",
+      "method": "POST",
+      "path": "/api/v1/secrets/{name}/lease",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true,
+          "enum": [
+            "api_key",
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "purpose",
+          "required": true
+        },
+        {
+          "name": "ttl",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "ticket_id",
+          "required": false
+        },
+        {
+          "name": "grant_id",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/leases/issue",
+      "mcp": "lockerless_lease_issue",
+      "skill": "leases",
+      "principals": [
+        "person",
+        "service",
+        "grantee"
+      ],
+      "mutates": false,
+      "reveals": true,
+      "summary": "Issue a short-lived, origin-bound credential-lease.v1 for one field (oqllm, tellmesh, agents).",
+      "nl": {
+        "pl": [
+          "^(wypożycz|wypozycz|użyj|uzyj|daj) (klucz|hasło|haslo) (?<name>[A-Za-z0-9._:-]+) dla (?<origin>https://\\S+)$"
+        ],
+        "en": [
+          "^(lease|use|borrow) (key|password|secret) (?<name>[A-Za-z0-9._:-]+) for (?<origin>https://\\S+)$"
+        ]
+      }
+    },
+    {
+      "id": "share.create",
+      "method": "POST",
+      "path": "/api/v1/shares",
+      "args": [
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "field",
+          "required": false,
+          "enum": [
+            "api_key",
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "ciphertext",
+          "required": false
+        },
+        {
+          "name": "ttl",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "views",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/shares/create",
+      "mcp": "lockerless_share_create",
+      "skill": "shares",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Create a single-use link: a stored field, or browser-encrypted text whose key stays in the URL fragment.",
+      "nl": {
+        "pl": [
+          "^(udostępnij|udostepnij|wyślij|wyslij) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+)$"
+        ],
+        "en": [
+          "^(share|send) (secret|password|key) (?<name>[A-Za-z0-9._:-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "share.open",
+      "method": "POST",
+      "path": "/api/v1/shares/open",
+      "args": [
+        {
+          "name": "token",
+          "required": true,
+          "secret": true
+        }
+      ],
+      "uri": "proc://lockerless/shares/open",
+      "mcp": "lockerless_share_open",
+      "skill": "shares",
+      "principals": [
+        "anyone"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Open a single-use link once; it is destroyed after its last view. The token travels in the request body (and in the link's #fragment), never in a URL path.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "grant.create",
+      "method": "POST",
+      "path": "/api/v1/grants",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true,
+          "enum": [
+            "api_key",
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "days",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/grants/create",
+      "mcp": "lockerless_grant_create",
+      "skill": "grants",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Let another person lease (never reveal) one field, e.g. a team LLM API key.",
+      "nl": {
+        "pl": [
+          "^(pozwól|pozwol|nadaj dostęp|nadaj dostep) (?<email>\\S+@\\S+) (do|na) (?<name>[A-Za-z0-9._:-]+)$"
+        ],
+        "en": [
+          "^(grant|allow) (?<email>\\S+@\\S+) (to use|access to) (?<name>[A-Za-z0-9._:-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "grant.list",
+      "method": "GET",
+      "path": "/api/v1/grants",
+      "args": [],
+      "uri": "proc://lockerless/grants/list",
+      "mcp": "lockerless_grant_list",
+      "skill": "grants",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "List grants given and received.",
+      "nl": {
+        "pl": [
+          "^(pokaż|pokaz|lista) (dostępy|dostepy|udostępnienia|udostepnienia)$"
+        ],
+        "en": [
+          "^(list|show) grants$"
+        ]
+      }
+    },
+    {
+      "id": "grant.revoke",
+      "method": "DELETE",
+      "path": "/api/v1/grants/{id}",
+      "args": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/grants/revoke",
+      "mcp": "lockerless_grant_revoke",
+      "skill": "grants",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Revoke a grant.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "token.create",
+      "method": "POST",
+      "path": "/api/v1/tokens",
+      "args": [
+        {
+          "name": "label",
+          "required": true
+        },
+        {
+          "name": "entries",
+          "required": true
+        },
+        {
+          "name": "days",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/tokens/create",
+      "mcp": "lockerless_token_create",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *).",
+      "nl": {
+        "pl": [
+          "^(utwórz|utworz|nowy) token (?<label>[A-Za-z0-9._:-]+) (do|dla) (?<entries>[A-Za-z0-9._:,*-]+)$"
+        ],
+        "en": [
+          "^(create|new) token (?<label>[A-Za-z0-9._:-]+) for (?<entries>[A-Za-z0-9._:,*-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "token.list",
+      "method": "GET",
+      "path": "/api/v1/tokens",
+      "args": [],
+      "uri": "proc://lockerless/tokens/list",
+      "mcp": "lockerless_token_list",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "List service tokens (prefix and scope only).",
+      "nl": {
+        "pl": [
+          "^(pokaż|pokaz|lista) tokeny$"
+        ],
+        "en": [
+          "^(list|show) tokens$"
+        ]
+      }
+    },
+    {
+      "id": "token.rotate",
+      "method": "POST",
+      "path": "/api/v1/tokens/{id}/rotate",
+      "args": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/tokens/rotate",
+      "mcp": "lockerless_token_rotate",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Rotate a service token in place: a new secret, the same label, scope and expiry window.",
+      "nl": {
+        "pl": [
+          "^(odśwież|odswiez|rotuj|zmień|zmien) token (?<id>\\d+)$"
+        ],
+        "en": [
+          "^(rotate|refresh|renew) token (?<id>\\d+)$"
+        ]
+      }
+    },
+    {
+      "id": "auth.device.start",
+      "method": "POST",
+      "path": "/api/v1/auth/device",
+      "args": [
+        {
+          "name": "label",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/auth/device/start",
+      "mcp": "lockerless_auth_device_start",
+      "skill": "auth",
+      "principals": [
+        "anonymous"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Start a device authorization for a CLI: returns a device code and a short user code a person approves.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "auth.device.approve",
+      "method": "POST",
+      "path": "/api/v1/auth/device/{user_code}/approve",
+      "args": [
+        {
+          "name": "user_code",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/auth/device/approve",
+      "mcp": "lockerless_auth_device_approve",
+      "skill": "auth",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Approve a pending user code as the signed-in person; the code is bound to that account.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "auth.device.token",
+      "method": "POST",
+      "path": "/api/v1/auth/device/token",
+      "args": [
+        {
+          "name": "device_code",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/auth/device/token",
+      "mcp": "lockerless_auth_device_token",
+      "skill": "auth",
+      "principals": [
+        "anonymous"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Poll once: mint the service token for an approved code; pending, expired and consumed are refusals.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "token.revoke",
+      "method": "DELETE",
+      "path": "/api/v1/tokens/{id}",
+      "args": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/tokens/revoke",
+      "mcp": "lockerless_token_revoke",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Revoke a service token.",
+      "nl": {
+        "pl": [],
+        "en": []
+      }
+    },
+    {
+      "id": "audit.list",
+      "method": "GET",
+      "path": "/api/v1/audit",
+      "args": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/audit/list",
+      "mcp": "lockerless_audit_list",
+      "skill": "audit",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "Secret-free audit trail of reveals, leases, shares and grants.",
+      "nl": {
+        "pl": [
+          "^(pokaż|pokaz) (audyt|historię|historie|log)$"
+        ],
+        "en": [
+          "^(show )?(audit|history|log)$"
+        ]
+      }
+    }
+  ]
+}
