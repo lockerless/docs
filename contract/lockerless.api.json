@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -197,6 +197,11 @@
         {
           "name": "grant_id",
           "required": false
+        },
+        {
+          "name": "trace_id",
+          "required": false,
+          "type": "string"
         }
       ],
       "uri": "proc://lockerless/leases/issue",
@@ -209,7 +214,7 @@
       ],
       "mutates": false,
       "reveals": true,
-      "summary": "Issue a short-lived, origin-bound credential-lease.v1 for one field (oqllm, tellmesh, agents).",
+      "summary": "Issue a short-lived, origin-bound credential-lease.v1 for one field (oqllm, tellmesh, agents); an optional trace_id correlates the audit trail and grants nothing.",
       "nl": {
         "pl": [
           "^(wypożycz|wypozycz|użyj|uzyj|daj) (klucz|hasło|haslo) (?<name>[A-Za-z0-9._:-]+) dla (?<origin>https://\\S+)$"
