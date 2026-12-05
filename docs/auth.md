@@ -1,0 +1,59 @@
+# Auth
+
+## Device authorization (RFC 8628 shape)
+
+```text
+POST /api/v1/auth/device                       → {device_code, user_code, verification_uri, expires_in, interval}
+POST /api/v1/auth/device/{user_code}/approve   ← a signed-in person, once
+POST /api/v1/auth/device/token                 → {token, kind:"service", label, entries, expires_in_days}
+```
+
+| Property | Value |
+| --- | --- |
+| user code | 8 characters from a look-alike-free alphabet, shown `XXXX-XXXX` |
+| lifetime / interval | 600 s / poll every 5 s |
+| who may approve | a `person` only — a CLI cannot approve its own code |
+| storage | only the sha256 hash of the device code is stored |
+| replay | impossible: `approved → consumed` in one guarded `UPDATE` |
+| refusals | `authorization_pending`, `expired_token`, `invalid_grant` (400), unknown code (404) |
+
+Minting goes through the same path as `token.create`, so the token quota and the audit trail apply to
+device logins unchanged.
+
+```bash
+lockerless login --device               # start, show the code, poll, store
+lockerless login --device-start         # only start (a UI or script shows the code)
+lockerless login --device-code <code> --max-attempts 1   # resume, single poll
+```
+
+## Service tokens
+
+`lk_svc_…` — a scope of named entries (or `*`), 1–365 days (default 90). A service token may **list** and
+**lease** its entries; it may never **reveal** one. Rotation replaces the secret and its hash while owner,
+label, scope and the issuance window stay.
+
+## Entry expiry
+
+`ttl_days` positive sets the expiry, `0` clears it, absent **keeps** the current one — re-putting a value
+never silently extends a lifetime. An expired entry refuses `reveal`, `lease` and `metadata` with
+`secret_expired` (403).
+
+```bash
+lockerless put --name openrouter --origin https://openrouter.ai --field api_key --value sk-… --ttl-days 30
+```
+
+## Delegation
+
+A grant lets another person lease one field until it expires or is revoked — never reveal it.
+
+| Operation | Meaning |
+| --- | --- |
+| `grant.create` | bind one field of one entry to one e-mail for N days |
+| `grant.list` | the grants you issued and the ones you received |
+| `grant.revoke` | withdraw it immediately |
+
+## Console session
+
+The web console signs in through personauth: authorization code with PKCE (S256), `state` compared with
+`hash_equals`, a foreign `iss` refused. The session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure`
+whenever the base URL is https. See [docs.personauth.com](https://docs.personauth.com/oidc/).
