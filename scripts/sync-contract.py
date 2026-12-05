@@ -17,9 +17,7 @@ import re
 import sys
 import urllib.request
 
-DEFAULT_CONTRACT = (
-    "https://raw.githubusercontent.com/lockerless/lockerless-com/main/app/contract/lockerless.api.json"
-)
+DEFAULT_CONTRACT = "contract/lockerless.api.json"
 OPERATION_BLOCK = re.compile(r"<!-- operations:start -->.*?<!-- operations:end -->", re.S)
 CONTRACT_NOTE = re.compile(r"<!-- contract-note:start -->.*?<!-- contract-note:end -->", re.S)
 CONTRACT_LINE = re.compile(r"<!-- contract-line:start -->.*?<!-- contract-line:end -->", re.S)
@@ -29,7 +27,13 @@ def load_contract(source: str) -> dict:
     if source.startswith(("http://", "https://")):
         with urllib.request.urlopen(source, timeout=30) as response:  # noqa: S310 - pinned URL
             return json.loads(response.read().decode("utf-8"))
-    return json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
+    path = pathlib.Path(source)
+    if not path.is_file():
+        raise SystemExit(
+            f"contract not found: {source}\n"
+            "vendor it first: python3 scripts/sync-contract.py --contract <path or url> --vendor"
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def operation_block(contract: dict) -> str:
@@ -55,10 +59,17 @@ def main() -> int:
     parser.add_argument("--root", default=".", help="repository root (default: current directory)")
     parser.add_argument("--check", action="store_true",
                         help="write nothing; exit 1 when the pages do not match the contract")
+    parser.add_argument("--vendor", action="store_true",
+                        help="also copy the loaded contract into contract/lockerless.api.json")
     args = parser.parse_args()
 
     contract = load_contract(args.contract)
     root = pathlib.Path(args.root)
+    if args.vendor:
+        vendor_path = root / "contract" / "lockerless.api.json"
+        vendor_path.parent.mkdir(parents=True, exist_ok=True)
+        vendor_path.write_text(json.dumps(contract, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"vendored {vendor_path}")
     table = operation_block(contract)
     note = (
         "<!-- contract-note:start -->\n"
