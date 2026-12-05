@@ -1,0 +1,34 @@
+# Operations
+
+Every interface resolves to this one set. Nothing here is hardcoded in a client: the CLI, the MCP bridge
+and the URI Bus read these names from the pinned contract.
+
+<!-- operations:start -->
+| Operation | REST | URI Bus | MCP | Principal | Summary |
+| --- | --- | --- | --- | --- | --- |
+| `secret.list` | `GET /api/v1/secrets` | `proc://lockerless/secrets/list` | `lockerless_secret_list` | person, service | List secret names, origins and field names (never values). |
+| `secret.put` | `PUT /api/v1/secrets/{name}` | `proc://lockerless/secrets/put` | `lockerless_secret_put` | person | Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it). |
+| `secret.get` | `POST /api/v1/secrets/{name}/reveal` | `proc://lockerless/secrets/reveal` | `lockerless_secret_get` | person | Reveal one field to its owner (audited). Agents use lease.issue instead. |
+| `secret.delete` | `DELETE /api/v1/secrets/{name}` | `proc://lockerless/secrets/delete` | `lockerless_secret_delete` | person | Delete a secret with its grants. |
+| `lease.issue` | `POST /api/v1/secrets/{name}/lease` | `proc://lockerless/leases/issue` | `lockerless_lease_issue` | person, service, grantee | Issue a short-lived, origin-bound credential-lease.v1 for one field (oqllm, tellmesh, agents). |
+| `share.create` | `POST /api/v1/shares` | `proc://lockerless/shares/create` | `lockerless_share_create` | person | Create a single-use link: a stored field, or browser-encrypted text whose key stays in the URL fragment. |
+| `share.open` | `POST /api/v1/shares/open` | `proc://lockerless/shares/open` | `lockerless_share_open` | anyone | Open a single-use link once; it is destroyed after its last view. The token travels in the request body (and in the link's #fragment), never in a URL path. |
+| `grant.create` | `POST /api/v1/grants` | `proc://lockerless/grants/create` | `lockerless_grant_create` | person | Let another person lease (never reveal) one field, e.g. a team LLM API key. |
+| `grant.list` | `GET /api/v1/grants` | `proc://lockerless/grants/list` | `lockerless_grant_list` | person | List grants given and received. |
+| `grant.revoke` | `DELETE /api/v1/grants/{id}` | `proc://lockerless/grants/revoke` | `lockerless_grant_revoke` | person | Revoke a grant. |
+| `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
+| `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
+| `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
+| `auth.device.start` | `POST /api/v1/auth/device` | `proc://lockerless/auth/device/start` | `lockerless_auth_device_start` | anonymous | Start a device authorization for a CLI: returns a device code and a short user code a person approves. |
+| `auth.device.approve` | `POST /api/v1/auth/device/{user_code}/approve` | `proc://lockerless/auth/device/approve` | `lockerless_auth_device_approve` | person | Approve a pending user code as the signed-in person; the code is bound to that account. |
+| `auth.device.token` | `POST /api/v1/auth/device/token` | `proc://lockerless/auth/device/token` | `lockerless_auth_device_token` | anonymous | Poll once: mint the service token for an approved code; pending, expired and consumed are refusals. |
+| `token.revoke` | `DELETE /api/v1/tokens/{id}` | `proc://lockerless/tokens/revoke` | `lockerless_token_revoke` | person | Revoke a service token. |
+| `audit.list` | `GET /api/v1/audit` | `proc://lockerless/audit/list` | `lockerless_audit_list` | person | Secret-free audit trail of reveals, leases, shares and grants. |
+<!-- operations:end -->
+
+<!-- contract-note:start -->
+Contract version 0.5.0, 18 operations.
+<!-- contract-note:end -->
+
+DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
+(`secret.list`, `pokaż hasła`, `wypożycz klucz openrouter dla https://openrouter.ai`).
