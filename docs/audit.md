@@ -58,10 +58,28 @@ A lease therefore becomes the trace that ties an actor to the call it authorised
 | a secret value in the output | **0 occurrences** (the audit row never contains one) |
 | action → URI | `token.create → tokens/create`, `lease.issue → leases/issue`, `secret.put → secrets/put` |
 
-!!! note "Known gap: the trace is not yet end-to-end"
-    `lease.issue` accepts `ticket_id` and `grant_id`, and those become the trace. A real `trace_id` that follows a
-    request *through* a service and back would need one new optional argument on `lease.issue` propagated into the
-    audit detail — a contract change, so it is deliberately not done here.
+## A trace across many calls
+
+Since contract `0.6.0`, `lease.issue` accepts an optional `trace_id`:
+
+```bash
+curl -s -X POST https://api.lockerless.com/api/v1/secrets/openrouter/lease \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"origin":"https://openrouter.ai","field":"api_key","purpose":"job 42","ttl":30,"trace_id":"job-42.step-1"}'
+```
+
+| Property | Value |
+| --- | --- |
+| shape | `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$` (entry-id alphabet, log safe) |
+| stored in | `audit.detail.trace_id` for that lease |
+| authority | none — it correlates, it cannot widen a scope, extend a ttl or reach a secret |
+| invalid shape | refused with `400 invalid_request`; no lease is issued |
+| bridge | prefers `detail.trace_id` over `ticket_id`/`lease_id`, so one job keeps one trace across every call |
+
+!!! note "Still not automatic"
+    Passing the same `trace_id` to every lease of a request is the caller's job (or the SDK's). A service that
+    wants the id to travel further can put it in its own logs and in the `purpose`, which the audit keeps verbatim.
+
 
 Related: [Security](security.md) (what is never logged), [Services](services.md) (lease-around-call),
 [Operations](operations.md) (`audit.list` among the 18 operations).
