@@ -45,6 +45,13 @@ lockerless login --device-start         # only start (a UI or script shows the c
 lockerless login --device-code <code> --max-attempts 1   # resume, single poll
 ```
 
+## Two kinds of person credential
+
+The vault accepts either a **console session cookie** (personauth OIDC) or a **personauth access token** as a
+bearer. In the second case the entry is owned by the personauth `sub` — verified: importing with a `pa_at_…`
+bearer created the entry under that subject, and `GET /api/v1/me` reported the same identity. A service token
+(`lk_svc_…`) is separate: the vault mints it, it is scoped to named entries and it can never reveal a value.
+
 ## Service tokens
 
 ```mermaid
