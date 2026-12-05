@@ -2,7 +2,7 @@
 
 | Interface | Entry point | Notes |
 | --- | --- | --- |
-| REST | `/api/v1/*` | JSON in, JSON out, `Cache-Control: no-store` |
+| REST | `/api/v1/*` | JSON in, JSON out, `Cache-Control: no-store` — live at <https://api.lockerless.com/api/v1/health> |
 | Console | `/` | secrets, DSL box, one-time links, tokens, grants, audit |
 | One-time link | `/s/<token>` | first click consumes a view; the key stays in the fragment |
 | A2A | `POST /a2a` | JSON-RPC `message/send`; card at `/.well-known/agent-card.json` |
