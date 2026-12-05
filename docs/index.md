@@ -7,6 +7,25 @@
 **Lockerless** keeps passwords and API keys encrypted and gives an agent a secret for one origin, for a
 few seconds — never for a whole session.
 
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  person["person<br/>console session"] -- OIDC + PKCE --> auth["personauth"]
+  cli["CLI / agent"] -- device grant --> auth
+  auth -- identity --> vault["lockerless vault"]
+  person -- store / approve --> vault
+  cli -- lease (15–300 s) --> vault
+  cli -- exec: secret in child env --> target["https://openrouter.ai"]
+  vault -- single-use link --> share["/s/{token}"]
+  vault -. audit without values .-> log[("audit")]
+```
+
+Two rules follow from that shape:
+
+1. a secret is bound to **one origin**, so it cannot be replayed against a look-alike host;
+2. a consumer never holds a long-lived copy — it holds a **lease** that dies on its own.
+
 ## Quick start
 
 ```bash
