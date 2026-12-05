@@ -1,5 +1,19 @@
 # Security
 
+## Lease lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> requested
+  requested --> issued: origin matches · scope allows · entry fresh
+  requested --> refused: origin mismatch / out of scope / entry expired
+  issued --> used: secret placed in the child environment
+  issued --> expired: 15–300 s pass
+  used --> expired
+  expired --> [*]
+  refused --> [*]
+```
+
 ## What is bounded
 
 | Thing | Bound |
@@ -31,6 +45,14 @@ record the entry, the field, the origin and the id — never the value. `exec` n
 
 The credential file is written atomically (temp file + rename) at `0600` inside a `0700` directory; a
 world-readable file is refused with the exact `chmod` to run.
+
+!!! warning "A credential file readable by others is a hard error"
+    `lockerless` refuses to read a credential whose `mode & 0o077` is non-zero instead of silently using it,
+    so an accidental `chmod 644` cannot leak a token through a backup or a shared directory.
+
+!!! tip "Prefer `exec` over `get`"
+    `lockerless get` prints a secret to your terminal. `lockerless exec` hands it to one child process for
+    the length of one lease, which is what an agent should use.
 
 ## Hardening in the request path
 
