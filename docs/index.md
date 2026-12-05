@@ -43,6 +43,9 @@ curl -s https://api.lockerless.com/api/v1/health          # {"ok":true,"service"
 curl -s https://api.lockerless.com/api/v1/contract        # machine-readable: 18 operations
 ```
 
+For agents: <https://docs.lockerless.com/llms.txt> is a single-file index of these pages plus the
+contract, OpenAPI and MCP wiring.
+
 Base URL, the device-login `curl` flow, MCP wiring and A2A are documented at
 [api.lockerless.com/docs](https://api.lockerless.com/docs/).
 
