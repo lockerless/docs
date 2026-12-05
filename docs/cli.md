@@ -15,6 +15,20 @@ user (`mode & 0o077`) is a hard error, not a warning.
 
 ## Run something with a leased secret
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant CLI
+  participant Vault as lockerless vault
+  participant Child as child process
+  participant Target as https://openrouter.ai
+  CLI->>Vault: lease.issue(name, origin, field, ttl)
+  Vault-->>CLI: secret + lease_id + expires_in_seconds (15–300)
+  CLI->>Child: spawn with OPENROUTER_API_KEY=secret
+  Child->>Target: authenticated request
+  Note over CLI,Vault: the CLI prints nothing; the lease expires on its own
+```
+
 ```bash
 lockerless exec --name openrouter --origin https://openrouter.ai --field api_key \
   [--as OPENROUTER_API_KEY] [--ttl 30] [--purpose "agent chat"] [--json] -- <command …>
