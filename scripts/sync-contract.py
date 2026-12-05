@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Sync docs.lockerless.com with the pinned contract.
+"""Keep these pages in sync with the pinned contract.
 
     python3 scripts/sync-contract.py                       # fetch main from GitHub
     python3 scripts/sync-contract.py --contract app/contract/lockerless.api.json
-    python3 scripts/sync-contract.py --check               # exit 1 when the site is stale
+    python3 scripts/sync-contract.py --check               # exit 1 when the pages are stale
 
-It rewrites two things in every page and nothing else: the operation table on
-docs/operations.html and the "contract <version> · N operations" line in the header.
-A contract change therefore no longer needs a manual documentation pass.
+It rewrites two marked regions and nothing else: the operation table in docs/operations.md and the
+contract line in docs/index.md. Everything else in the documentation is written by hand.
 """
 from __future__ import annotations
 
@@ -21,8 +20,9 @@ import urllib.request
 DEFAULT_CONTRACT = (
     "https://raw.githubusercontent.com/lockerless/lockerless-com/main/app/contract/lockerless.api.json"
 )
-OPERATION_TABLE = re.compile(r"<table><tr><th>Operation</th>.*?</table>", re.S)
-VERSION_LINE = re.compile(r"contract <strong>[^<]+</strong> · \d+ operations")
+OPERATION_BLOCK = re.compile(r"<!-- operations:start -->.*?<!-- operations:end -->", re.S)
+CONTRACT_NOTE = re.compile(r"<!-- contract-note:start -->.*?<!-- contract-note:end -->", re.S)
+CONTRACT_LINE = re.compile(r"<!-- contract-line:start -->.*?<!-- contract-line:end -->", re.S)
 
 
 def load_contract(source: str) -> dict:
@@ -32,41 +32,51 @@ def load_contract(source: str) -> dict:
     return json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
 
 
-def operation_table(contract: dict) -> str:
-    rows = "".join(
-        f'<tr><td><code>{op["id"]}</code></td>'
-        f'<td><code>{op["method"]} {op["path"]}</code></td>'
-        f'<td><code>{op.get("uri", "")}</code></td>'
-        f'<td><code>{op.get("mcp", "")}</code></td>'
-        f'<td>{", ".join(op.get("principals", []))}</td>'
-        f'<td class="muted">{op.get("summary", "")}</td></tr>'
-        for op in contract["operations"]
-    )
-    return (
-        "<table><tr><th>Operation</th><th>REST</th><th>URI Bus</th><th>MCP</th>"
-        "<th>Principal</th><th>Summary</th></tr>" + rows + "</table>"
-    )
+def operation_block(contract: dict) -> str:
+    rows = [
+        "<!-- operations:start -->",
+        "| Operation | REST | URI Bus | MCP | Principal | Summary |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for operation in contract["operations"]:
+        rows.append(
+            f"| `{operation['id']}` | `{operation['method']} {operation['path']}` "
+            f"| `{operation.get('uri', '')}` | `{operation.get('mcp', '')}` "
+            f"| {', '.join(operation.get('principals', []))} | {operation.get('summary', '')} |"
+        )
+    rows.append("<!-- operations:end -->")
+    return "\n".join(rows)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--contract", default=DEFAULT_CONTRACT,
                         help="path or URL of app/contract/lockerless.api.json")
-    parser.add_argument("--root", default=".", help="site root (default: current directory)")
+    parser.add_argument("--root", default=".", help="repository root (default: current directory)")
     parser.add_argument("--check", action="store_true",
-                        help="write nothing; exit 1 if the site does not match the contract")
+                        help="write nothing; exit 1 when the pages do not match the contract")
     args = parser.parse_args()
 
     contract = load_contract(args.contract)
-    table = operation_table(contract)
-    line = f'contract <strong>{contract["version"]}</strong> · {len(contract["operations"])} operations'
     root = pathlib.Path(args.root)
+    table = operation_block(contract)
+    note = (
+        "<!-- contract-note:start -->\n"
+        f"Contract version {contract['version']}, {len(contract['operations'])} operations.\n"
+        "<!-- contract-note:end -->"
+    )
+    line = (
+        "<!-- contract-line:start -->\n"
+        f"**Contract {contract['version']} — {len(contract['operations'])} operations.**\n"
+        "<!-- contract-line:end -->"
+    )
 
     changed, stale = [], []
-    for page in sorted(root.rglob("*.html")):
+    for page in sorted((root / "docs").rglob("*.md")):
         text = page.read_text(encoding="utf-8")
-        updated = OPERATION_TABLE.sub(lambda _: table, text)
-        updated = VERSION_LINE.sub(line, updated)
+        updated = OPERATION_BLOCK.sub(lambda _: table, text)
+        updated = CONTRACT_NOTE.sub(lambda _: note, updated)
+        updated = CONTRACT_LINE.sub(lambda _: line, updated)
         if updated == text:
             continue
         if args.check:
@@ -78,7 +88,7 @@ def main() -> int:
     if args.check:
         for page in stale:
             print(f"stale: {page}")
-        print(f"{len(stale)} stale page(s); run scripts/sync-contract.py" if stale else "docs match the contract")
+        print(f"{len(stale)} stale page(s)" if stale else "docs match the contract")
         return 1 if stale else 0
 
     for page in changed:
