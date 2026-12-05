@@ -1,0 +1,37 @@
+# Lockerless
+
+> Lockerless keeps passwords and API keys encrypted and hands out short-lived, origin-bound leases
+> (15-300 s) instead of long-lived secrets. Every interface - REST, CLI, MCP, A2A and the proc:// URI
+> Bus - resolves the same pinned contract of 18 operations, so a client can never disagree with the
+> server about a name, a path or an argument.
+
+## Documentation
+
+- [Overview](https://docs.lockerless.com/): what it is, quick start, login --device, exec, import
+- [Operations](https://docs.lockerless.com/operations/): all 18 operations with REST, proc:// URI, MCP tool and principal
+- [CLI](https://docs.lockerless.com/cli/): every command, including `login --device`, `exec`, `import`, `rotate-token`
+- [Auth](https://docs.lockerless.com/auth/): RFC 8628 device flow, lk_svc_ tokens, rotation, entry expiry, grants
+- [Security](https://docs.lockerless.com/security/): lease bounds, origin binding, quotas, what is never logged
+- [Interfaces](https://docs.lockerless.com/interfaces/): REST, console, A2A, MCP, URI Bus, machine descriptions
+
+## Machine descriptions
+
+- [Contract JSON](https://api.lockerless.com/api/v1/contract): the pinned source of truth (18 operations, version 0.5.0)
+- [OpenAPI 3.1](https://api.lockerless.com/openapi.json): the same operations for generic tooling
+- [A2A agent card](https://api.lockerless.com/.well-known/agent-card.json)
+- [Health](https://api.lockerless.com/api/v1/health)
+- [API documentation](https://api.lockerless.com/docs/)
+
+## MCP
+
+The vault speaks MCP over stdio through the CLI bridge; tool names come from the contract:
+
+```json
+{"mcpServers":{"lockerless":{"command":"php","args":["packages/cli/bin/mcp"],
+  "env":{"LOCKERLESS_BASE_URL":"https://api.lockerless.com"}}}}
+```
+
+## Identity
+
+- [Personauth](https://docs.personauth.com/): OIDC with PKCE for the console, RFC 8628 device grant for CLIs
+- [Personauth API](https://api.personauth.com/): endpoints and OpenAPI document
