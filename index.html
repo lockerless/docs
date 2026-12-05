@@ -48,6 +48,10 @@ lockerless import --file - &lt; records.json         # from stdin
 lockerless put --name openrouter --origin https://openrouter.ai \
   --field api_key --value sk-… --ttl-days 30      # the entry stops being readable after 30 days
 </pre>
+<h2>Identity</h2>
+<p>The console session comes from personauth (OIDC + PKCE). The CLI never asks for a password: it uses
+the device flow described in <a href="https://docs.personauth.com/docs/device.html">docs.personauth.com</a>,
+and the vault mints its own <code>lk_svc_</code> token after a person approves the code.</p>
 <h2>Where to read next</h2>
 <table><tr><th>Page</th><th>What it answers</th></tr>
 <tr><td><a href="docs/operations.html">Operations</a></td><td>all 18 operations with REST, <code>proc://</code> and MCP names</td></tr>
