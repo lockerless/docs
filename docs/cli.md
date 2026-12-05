@@ -77,3 +77,28 @@ lockerless uri proc://lockerless/secrets/list
 lockerless mcp                      # MCP over stdio (JSON-RPC 2.0)
 lockerless version | help
 ```
+
+## A service: one spec instead of many copies
+
+A process that needs several credentials should not carry copies. Describe **references** and let one child
+receive them all:
+
+```json
+{"schema":"lockerless.service-credentials/v1","service":"tellmesh-gw",
+ "items":[{"entry":"openrouter","origin":"https://openrouter.ai","field":"api_key",
+           "as":"OPENROUTER_API_KEY","ttl":30},
+          {"entry":"stripe","origin":"https://api.stripe.com","field":"api_key","as":"STRIPE_KEY"}]}
+```
+
+```bash
+lockerless exec --spec service.json -- ./gw        # every item leased, then one child
+lockerless exec --spec - < service.json --json -- ./gw
+```
+
+| Rule | Why |
+| --- | --- |
+| the file holds no value, only `entry`/`origin`/`field` | it can live in a deployment registry |
+| all leases happen **before** the child starts | a service never boots with half of its credentials |
+| `as` defaults to `ENTRY_FIELD`, must be unique, `^[A-Z_][A-Z0-9_]*$` | a typo cannot silently drop a credential |
+| `ttl` 15-300, fields `api_key`/`username`/`password`, unknown keys refused by name | the spec cannot ask for more than a lease allows |
+| `--json` lists `variable`/`entry`/`field`/`lease_id`/`expires_in_seconds` | observability without values |
