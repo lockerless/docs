@@ -1,0 +1,9 @@
+# Built site (deployed to the Plesk vhost of docs.lockerless.com)
+/site/
+
+# Local generator environment and cache
+/.venv/
+/.cache/
+
+# OS noise
+.DS_Store
