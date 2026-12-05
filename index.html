@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lockerless · lockerless</title><style>:root{color-scheme:dark light}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+max-width:64rem;padding:2rem 1.25rem 4rem;margin-inline:auto;background:#0d1117;color:#e6edf3}
+a{color:#58a6ff}header{border-bottom:1px solid #30363d;margin-bottom:2rem;padding-bottom:1rem}
+nav a{margin-right:1rem;text-decoration:none;font-size:.95rem}
+h1{margin:.2rem 0 .6rem;font-size:2rem}h2{margin-top:2.4rem;border-bottom:1px solid #21262d;padding-bottom:.3rem}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem}
+code{background:#161b22;padding:.15rem .35rem;border-radius:4px}
+pre{background:#161b22;padding:1rem;border-radius:8px;overflow-x:auto;border:1px solid #21262d}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border:1px solid #30363d;padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{background:#161b22}td code{white-space:nowrap}
+.muted{color:#8b949e}.tag{background:#1f6feb33;border:1px solid #1f6feb;border-radius:999px;padding:.05rem .5rem;font-size:.78rem}
+footer{margin-top:4rem;border-top:1px solid #30363d;padding-top:1rem;font-size:.85rem;color:#8b949e}
+</style></head>
+<body><header><nav><a href="../index.html" style=color:#e6edf3>Start</a><a href="../docs/operations.html">Operations</a><a href="../docs/cli.html">CLI</a><a href="../docs/auth.html">Auth</a><a href="../docs/security.html">Security</a><a href="../docs/interfaces.html">Interfaces</a></nav>
+<h1>Lockerless</h1><p class="muted">contract <strong>0.5.0</strong> · 18 operations · docs.lockerless.com</p>
+</header>
+<p><strong>Lockerless</strong> keeps your secrets encrypted and gives an agent a secret for one origin, for
+a few seconds — never for a whole session.</p>
+<h2>Quick start</h2>
+<pre>php app/bin/vendor.php                          # pinned dependencies, sha256-verified
+docker compose -f app/compose.yml up -d         # http://localhost:8080
+php app/tests/smoke.php http://localhost:8080   # full suite
+</pre>
+<h2>Log the CLI in once, then never paste a token</h2>
+<pre>lockerless login --device
+# approve XQHP-JD36 at http://localhost:8080/ (expires in 600s)
+# {"ok":true,"stored":"~/.config/lockerless/credentials.json","label":"lockerless-cli"}
+</pre>
+<p>The CLI keeps the device code, you approve the short one. Only a signed-in person can approve, so a CLI
+can never approve its own code.</p>
+<h2>Give an agent a secret for exactly one command</h2>
+<pre>lockerless exec --name openrouter --origin https://openrouter.ai --field api_key \
+  --as OPENROUTER_API_KEY --ttl 30 -- ./run-agent.sh
+</pre>
+<p>The secret exists only in the child process environment. It is not printed, not written, and the lease
+expires on its own (15–300 s, bound to <code>https://openrouter.ai</code>).</p>
+<h2>Bring existing credentials in</h2>
+<pre>lockerless import --file records.json --dry-run   # browser vault / scanner records
+lockerless import --file - &lt; records.json         # from stdin
+</pre>
+<h2>Rotate and expire</h2>
+<pre>lockerless rotate-token --id 12                   # new secret, same label and scope
+lockerless put --name openrouter --origin https://openrouter.ai \
+  --field api_key --value sk-… --ttl-days 30      # the entry stops being readable after 30 days
+</pre>
+<h2>Where to read next</h2>
+<table><tr><th>Page</th><th>What it answers</th></tr>
+<tr><td><a href="docs/operations.html">Operations</a></td><td>all 18 operations with REST, <code>proc://</code> and MCP names</td></tr>
+<tr><td><a href="docs/cli.html">CLI</a></td><td>every command, including <code>login --device</code> and <code>exec</code></td></tr>
+<tr><td><a href="docs/auth.html">Auth</a></td><td>device code flow, service tokens, rotation, expiry</td></tr>
+<tr><td><a href="docs/security.html">Security</a></td><td>origin binding, leases, quotas, what is never logged</td></tr>
+<tr><td><a href="docs/interfaces.html">Interfaces</a></td><td>REST, CLI, MCP, A2A and the <code>proc://</code> URI Bus</td></tr>
+</table>
+
+<footer>Generated from the pinned contract <code>app/contract/lockerless.api.json</code>. Lockerless stores
+passwords and API keys and hands out short-lived, origin-bound leases instead of long-lived secrets.</footer>
+</body></html>
