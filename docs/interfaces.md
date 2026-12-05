@@ -14,6 +14,13 @@ Cookie-authenticated writes need `X-Requested-With: lockerless`; bearer clients 
 
 ## Contract-driven, not copy-pasted
 
+Machine descriptions of the live surface:
+
+| Format | URL | What it is |
+| --- | --- | --- |
+| contract | <https://api.lockerless.com/api/v1/contract> | the pinned JSON the CLI, MCP and URI Bus resolve |
+| OpenAPI 3.1 | <https://api.lockerless.com/openapi.json> | the same 18 operations for generic tooling |
+
 ```mermaid
 flowchart TD
   contract["app/contract/lockerless.api.json<br/>18 operations · 0.5.0"]
