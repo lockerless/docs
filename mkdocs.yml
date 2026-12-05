@@ -1,0 +1,56 @@
+site_name: lockerless docs
+site_url: https://docs.lockerless.com/
+site_description: lockerless vault — origin-bound, short-lived leases instead of long-lived secrets
+site_author: lockerless
+repo_url: https://github.com/lockerless/lockerless-com
+repo_name: lockerless/lockerless-com
+edit_uri: edit/main/docs/
+copyright: lockerless.com — secrets for autonomous work
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Overview: index.md
+  - Operations: operations.md
+  - CLI: cli.md
+  - Auth: auth.md
+  - Security: security.md
+  - Interfaces: interfaces.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+
+plugins:
+  - search
