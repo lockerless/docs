@@ -13,6 +13,23 @@ docs/interfaces.html    REST, console, A2A, MCP, URI Bus
 assets/style.css        one stylesheet, no JavaScript, no build step
 ```
 
+## Publishing
+
+```bash
+python3 scripts/sync-contract.py              # pull main's contract and rewrite the pages
+python3 scripts/sync-contract.py --check      # exit 1 when the site is stale (use it in CI)
+DOCS_OWNER=lockerless.com_j22g8dss0l \
+DOCS_ROOT=/var/www/vhosts/lockerless.com/docs.lockerless.com \
+DOCS_DOMAIN=docs.lockerless.com ./scripts/publish.sh
+```
+
+`publish.sh` refuses to deploy a stale site (it runs `--check` first), then rsyncs, restores the vhost
+owner (`rsync -a` keeps the local uid) and prints the live status code. `--skip-contract-check` exists
+for the case where the contract is intentionally ahead of the site.
+
+> This vhost has a **non-standard DocumentRoot**: the domain directory itself, not `httpdocs`.
+> That is why the site lives in `/var/www/vhosts/lockerless.com/docs.lockerless.com/`.
+
 ## Serving it
 
 `docs.lockerless.com` resolves to the Plesk host (`217.160.250.222`) and its certificate is installed, but
