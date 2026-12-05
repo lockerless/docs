@@ -34,6 +34,18 @@ docker compose -f app/compose.yml up -d         # http://localhost:8080
 php app/tests/smoke.php http://localhost:8080   # full suite
 ```
 
+## Or call the API directly
+
+The same operations are served by **<https://api.lockerless.com>**:
+
+```bash
+curl -s https://api.lockerless.com/api/v1/health          # {"ok":true,"service":"lockerless","version":"0.5.0"}
+curl -s https://api.lockerless.com/api/v1/contract        # machine-readable: 18 operations
+```
+
+Base URL, the device-login `curl` flow, MCP wiring and A2A are documented at
+[api.lockerless.com/docs](https://api.lockerless.com/docs/).
+
 ## Log the CLI in once, then never paste a token
 
 ```bash
