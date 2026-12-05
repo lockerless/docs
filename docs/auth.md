@@ -2,6 +2,25 @@
 
 ## Device authorization (RFC 8628 shape)
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant CLI
+  participant Vault as lockerless vault
+  participant Human as person (console)
+  CLI->>Vault: POST /api/v1/auth/device
+  Vault-->>CLI: device_code + user_code (XXXX-XXXX, 600 s)
+  CLI->>Human: "approve XQHP-JD36 at /"
+  Human->>Vault: POST /api/v1/auth/device/{user_code}/approve  (session cookie)
+  Vault->>Vault: bind code to that account (approved)
+  loop every 5 s until approved or expired
+    CLI->>Vault: POST /api/v1/auth/device/token
+    Vault-->>CLI: authorization_pending
+  end
+  CLI->>Vault: POST /api/v1/auth/device/token
+  Vault-->>CLI: lk_svc_ token (single use: approved → consumed)
+```
+
 ```text
 POST /api/v1/auth/device                       → {device_code, user_code, verification_uri, expires_in, interval}
 POST /api/v1/auth/device/{user_code}/approve   ← a signed-in person, once
@@ -27,6 +46,16 @@ lockerless login --device-code <code> --max-attempts 1   # resume, single poll
 ```
 
 ## Service tokens
+
+```mermaid
+stateDiagram-v2
+  [*] --> issued: token.create
+  issued --> rotated: token.rotate
+  rotated --> rotated: token.rotate
+  issued --> revoked: token.revoke
+  rotated --> revoked: token.revoke
+  revoked --> [*]
+```
 
 `lk_svc_…` — a scope of named entries (or `*`), 1–365 days (default 90). A service token may **list** and
 **lease** its entries; it may never **reveal** one. Rotation replaces the secret and its hash while owner,
