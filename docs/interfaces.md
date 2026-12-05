@@ -14,9 +14,21 @@ Cookie-authenticated writes need `X-Requested-With: lockerless`; bearer clients 
 
 ## Contract-driven, not copy-pasted
 
+```mermaid
+flowchart TD
+  contract["app/contract/lockerless.api.json<br/>18 operations · 0.5.0"]
+  contract --> rest["REST /api/v1/*"]
+  contract --> uri["URI Bus proc://lockerless/…"]
+  contract --> mcp["MCP tool names"]
+  contract --> cli["CLI commands"]
+  contract --> nl["DSL · Polish · English"]
+  rest -. same handlers .- uri
+  rest -. same handlers .- mcp
+```
+
 An operation id, a `proc://lockerless/…` URI and an MCP tool name all point at the same REST call, resolved
-from `app/contract/lockerless.api.json`. That is why `lockerless ops` can list the surface, `lockerless uri`
-can call it and the MCP bridge can expose it without a second definition.
+from the pinned contract. That is why `lockerless ops` can list the surface, `lockerless uri` can call it and
+the MCP bridge can expose it without a second definition.
 
 ```bash
 lockerless ops                                        # id, method, path, uri, mcp
