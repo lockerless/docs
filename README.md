@@ -17,6 +17,10 @@ scripts/sync-contract.py   rewrites the operation table + contract line, --check
 deploy/deploy-docs.sh      rsync the built site to the vhost (dry run by default)
 ```
 
+Vendored: `contract/lockerless.api.json` — the pinned contract is committed here, so the build and the CI
+check work without reaching the (private) application repository. Refresh it with
+`python3 scripts/sync-contract.py --contract ../lockerless-com/app/contract/lockerless.api.json --vendor`.
+
 ## Work
 
 ```bash
