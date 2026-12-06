@@ -20,7 +20,7 @@
 
 ## Machine descriptions
 
-- [Contract JSON](https://api.lockerless.com/api/v1/contract): the pinned source of truth (<!-- llms-operations:start -->26<!-- llms-operations:end --> operations, version <!-- llms-version:start -->0.9.0<!-- llms-version:end -->)
+- [Contract JSON](https://api.lockerless.com/api/v1/contract): the pinned source of truth (<!-- llms-operations:start -->26<!-- llms-operations:end --> operations, version <!-- llms-version:start -->0.10.0<!-- llms-version:end -->)
 - [OpenAPI 3.1](https://api.lockerless.com/openapi.json): the same operations for generic tooling
 - [A2A agent card](https://api.lockerless.com/.well-known/agent-card.json)
 - [Health](https://api.lockerless.com/api/v1/health)
