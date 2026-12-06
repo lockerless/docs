@@ -13,6 +13,8 @@
 - [Auth](https://docs.lockerless.com/auth/): RFC 8628 device flow, lk_svc_ tokens, rotation, entry expiry, grants
 - [Security](https://docs.lockerless.com/security/): lease bounds, origin binding, quotas, what is never logged
 - [Interfaces](https://docs.lockerless.com/interfaces/): REST, console, A2A, MCP, URI Bus, machine descriptions
+- [Services](https://docs.lockerless.com/services/): lease-around-call for a service, reference-only spec for a worker
+- [Organisations](https://docs.lockerless.com/organizations/): teams with owner/maintainer/user roles, and no addresses in listings
 - [Audit](https://docs.lockerless.com/audit/): what every call records, and one trace across many calls
 - [Migrate](https://docs.lockerless.com/migrate/): from a .env, a browser export or a tellmesh handoff
 
