@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -184,6 +184,29 @@
         ],
         "en": [
           "^(?:list|show) (?:all )?shares$"
+        ]
+      }
+    },
+    {
+      "id": "stale.list",
+      "method": "GET",
+      "path": "/api/v1/stale",
+      "args": [],
+      "uri": "proc://lockerless/stale/list",
+      "mcp": "lockerless_stale_list",
+      "skill": "secrets",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "Entries that have gone stale: older than policy.stale_credential_days, or reachable through a share nobody gave a deadline.",
+      "nl": {
+        "pl": [
+          "^(?:poka\\u017c|pokaz|lista) (?:stare|nieaktualne) (?:po\\u015bwiadczenia|poswiadczenia|sekrety)$"
+        ],
+        "en": [
+          "^(?:list|show) stale (?:credentials|secrets)$"
         ]
       }
     },
