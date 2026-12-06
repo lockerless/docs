@@ -31,7 +31,8 @@ and the URI Bus read these names from the pinned contract.
 | `approval.list` | `GET /api/v1/approvals` | `proc://lockerless/approvals/list` | `lockerless_approval_list` | person | The owner inbox (incoming) and the requester outbox (outgoing), by username, entry, field and status. |
 | `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
-| `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
+| `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and window. |
+| `token.rotate.batch` | `POST /api/v1/tokens/rotate` | `proc://lockerless/tokens/rotate-older` | `lockerless_token_rotate_batch` | person | Rotate every live service token older than N days in one pass and return the new secrets once, so a scheduled job needs no id enumeration. |
 | `auth.device.start` | `POST /api/v1/auth/device` | `proc://lockerless/auth/device/start` | `lockerless_auth_device_start` | anonymous | Start a device authorization for a CLI: returns a device code and a short user code a person approves. |
 | `auth.device.approve` | `POST /api/v1/auth/device/{user_code}/approve` | `proc://lockerless/auth/device/approve` | `lockerless_auth_device_approve` | person | Approve a pending user code as the signed-in person; the code is bound to that account. |
 | `auth.device.token` | `POST /api/v1/auth/device/token` | `proc://lockerless/auth/device/token` | `lockerless_auth_device_token` | anonymous | Poll once: mint the service token for an approved code; pending, expired and consumed are refusals. |
@@ -40,7 +41,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.13.0, 31 operations.
+Contract version 0.14.0, 32 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
