@@ -71,12 +71,14 @@ lockerless revoke-token --id 12
 ## Who can reach a secret
 
 ```bash
-lockerless shares --name stripe-key
-# {"ok":true,"name":"stripe-key","summary":{"grants":1,"projects":1},"shares":[…]}
+lockerless shares --name stripe-key     # one entry: every grant and project share naming it
+lockerless shares --all                 # the whole review: {"entries":3,"shares":4,"active":3}
 ```
 
-Every grant and every project share naming that entry, with `expires_at` and `active`, by username — the CLI alias for
-`secret.shares`. Only the owner may ask; see [Projects](projects.md).
+`secret.shares` answers "who reaches this entry", with `expires_at` and `active`, by username. `shares.list` (the
+`--all` form) flattens every share you own into one list, ordered by entry and kind so two reviews can be diffed, and
+reports how many entries are involved and how many shares are still active. Both are owner-only — a different person
+sees zeros, not your reach. See [Projects](projects.md#who-can-reach-this-entry).
 
 ## Diagnose before you use it
 
