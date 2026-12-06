@@ -91,12 +91,47 @@ origin binding, the ttl window and the never-reveal rule are inherited rather th
   (`actor = project:billing:cid`), never an address;
 - `org.list` names the projects of each organisation, so discovery needs no extra operation.
 
+## A share with a deadline
+
+A project share is a reference, so it can also end on its own. `days` makes it expire; `project.share` reports the
+deadline and the audit keeps it:
+
+```bash
+curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/entries \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"entry":"stripe-key","field":"api_key","days":21}'
+# {"ok":true,"project":"billing","entry":"stripe-key","field":"api_key","owner":"ann","expires_at":"2026-12-27T…"}
+```
+
+Past the deadline a lease answers `403 share_expired` — not `forbidden` and not silence, so the caller knows to ask for
+a new share. Re-sharing with `days` resets the clock; omitting `days` (or `0`) means "until revoked".
+
+## Sensitive entries need their owner
+
+Mark an entry with `sensitive` when a colleague leasing it would be worse than an inconvenience:
+
+```bash
+curl -s -X PUT https://api.lockerless.com/api/v1/secrets/stripe-live \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"origin":"https://api.stripe.com","field":"api_key","value":"sk_live_…","sensitive":true}'
+```
+
+With `require_approval_for_sensitive` on, a lease somebody else asks for — through a grant or through a project —
+answers `403 pending_approval`. The **owner's own lease always works**, and with the policy off (the default) the flag
+changes nothing. Like `ttl_days`, the argument is explicit: a `put` without `sensitive` keeps the current flag, so an
+ordinary update cannot quietly unprotect an entry.
+
+!!! note "What this does and does not do today"
+    It refuses the foreign lease honestly instead of silently leaking the secret. An approval inbox — a request the
+    owner can accept so the lease then succeeds — is the next slice. Until then the owner's options are to lease it
+    themselves, share the field explicitly, or clear the flag.
+
 ## Policy switches
 
 | Config `policy` key | Default | Effect |
 | --- | --- | --- |
 | `maintainer_can_share_foreign_entries` | `true` | a project `owner`/`maintainer` may share a colleague's entry (set `false` to require the owner) |
-| `require_approval_for_sensitive` | `false` | reserved for entries marked sensitive; the key is read today and takes effect with that flag |
+| `require_approval_for_sensitive` | `false` | an entry marked `sensitive` cannot be leased by anyone but its owner: a foreign lease answers `403 pending_approval` |
 
 ```php
 // private/lockerless.config.php
