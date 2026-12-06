@@ -11,6 +11,7 @@ and the URI Bus read these names from the pinned contract.
 | `secret.get` | `POST /api/v1/secrets/{name}/reveal` | `proc://lockerless/secrets/reveal` | `lockerless_secret_get` | person | Reveal one field to its owner (audited). Agents use lease.issue instead. |
 | `secret.delete` | `DELETE /api/v1/secrets/{name}` | `proc://lockerless/secrets/delete` | `lockerless_secret_delete` | person | Delete a secret with its grants. |
 | `shares.list` | `GET /api/v1/shares` | `proc://lockerless/shares/list` | `lockerless_shares_list` | person | Every share you own in one list: entry, kind, field, target (username or project name), expiry and whether it is still active. |
+| `stale.list` | `GET /api/v1/stale` | `proc://lockerless/stale/list` | `lockerless_stale_list` | person | Entries that have gone stale: older than policy.stale_credential_days, or reachable through a share nobody gave a deadline. |
 | `secret.shares` | `GET /api/v1/secrets/{name}/shares` | `proc://lockerless/secrets/shares` | `lockerless_secret_shares` | person | Where this entry is reachable from: every grant and every project share that names it, owner only, by username, with expiry and whether it is still active. |
 | `lease.issue` | `POST /api/v1/secrets/{name}/lease` | `proc://lockerless/leases/issue` | `lockerless_lease_issue` | person, service, grantee | Issue a short-lived, origin-bound credential-lease.v1 for one field (oqllm, tellmesh, agents); an optional trace_id correlates the audit trail and grants nothing. |
 | `share.create` | `POST /api/v1/shares` | `proc://lockerless/shares/create` | `lockerless_share_create` | person | Create a single-use link: a stored field, or browser-encrypted text whose key stays in the URL fragment. |
@@ -41,7 +42,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.14.0, 32 operations.
+Contract version 0.15.0, 33 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
