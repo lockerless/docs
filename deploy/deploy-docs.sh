@@ -14,6 +14,8 @@ DEPLOY_USER="${DEPLOY_USER:-root}"
 DEPLOY_PATH="${DEPLOY_PATH:-}"
 DEPLOY_PORT="${DEPLOY_PORT:-22}"
 DEPLOY_OWNER="${DEPLOY_OWNER:-}"
+DEPLOY_IDENTITY="${DEPLOY_IDENTITY:-}"
+DEPLOY_KNOWN_HOSTS="${DEPLOY_KNOWN_HOSTS:-}"
 APPLY=false
 
 usage() {
@@ -27,6 +29,10 @@ Options:
   --user USER        SSH user (default: root)
   --port PORT        SSH port (default: 22)
   --owner USER       Restore this vhost owner after the copy (default: unchanged)
+
+Environment
+  DEPLOY_IDENTITY    SSH private key for a non-root deploy (CI); omit to use the agent
+  DEPLOY_KNOWN_HOSTS known_hosts file to trust instead of the ambient one
   --help             Show this help
 
 The document root of this vhost is the domain directory itself, not httpdocs:
@@ -53,7 +59,16 @@ fail() { printf 'DEPLOY_DOCS_%s\n' "$1" >&2; exit "${2:-1}"; }
 [[ -f "$SITE_DIR/index.html" ]] || fail "SITE_INCOMPLETE (no index.html in $SITE_DIR)"
 [[ -n "$DEPLOY_PATH" ]] || fail "DEPLOY_PATH_REQUIRED"
 
-RSYNC=(rsync -az --delete --itemize-changes -e "ssh -p $DEPLOY_PORT"
+# A CI runner has no ambient key, so it passes one explicitly; locally nothing changes.
+SSH_ARGS=(-p "$DEPLOY_PORT")
+if [[ -n "$DEPLOY_IDENTITY" ]]; then
+  SSH_ARGS+=(-i "$DEPLOY_IDENTITY" -o IdentitiesOnly=yes)
+fi
+if [[ -n "$DEPLOY_KNOWN_HOSTS" ]]; then
+  SSH_ARGS+=(-o "UserKnownHostsFile=$DEPLOY_KNOWN_HOSTS")
+fi
+
+RSYNC=(rsync -az --delete --itemize-changes -e "ssh ${SSH_ARGS[*]}"
   "$SITE_DIR/" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/")
 
 if [[ "$APPLY" != true ]]; then
@@ -65,7 +80,7 @@ fi
 "${RSYNC[@]}"
 # rsync -a keeps the local uid, so the vhost owner is restored explicitly when asked.
 if [[ -n "$DEPLOY_OWNER" ]]; then
-  ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+  ssh "${SSH_ARGS[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
     "chown -R '$DEPLOY_OWNER':psacln '$DEPLOY_PATH'; find '$DEPLOY_PATH' -type d -exec chmod 755 {} +; find '$DEPLOY_PATH' -type f -exec chmod 644 {} +"
 fi
 curl -sS -o /dev/null -w "https://docs.lockerless.com/ -> %{http_code}\n" https://docs.lockerless.com/
