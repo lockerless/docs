@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -392,6 +392,101 @@
       "nl": {
         "pl": [],
         "en": []
+      }
+    },
+    {
+      "id": "org.create",
+      "method": "POST",
+      "path": "/api/v1/orgs",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/orgs/create",
+      "mcp": "lockerless_org_create",
+      "skill": "orgs",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Create an organisation; the caller becomes its first owner and the slug is unique to it.",
+      "nl": {
+        "pl": [
+          "^(?:utwórz|utworz|nowa) organizacj[ae] (?<slug>[a-z0-9-]+) (?<name>.+)$"
+        ],
+        "en": [
+          "^(?:create|new) org(?:anisation|anization)? (?<slug>[a-z0-9-]+) (?<name>.+)$"
+        ]
+      }
+    },
+    {
+      "id": "org.member.add",
+      "method": "POST",
+      "path": "/api/v1/orgs/{slug}/members",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "role",
+          "required": false
+        },
+        {
+          "name": "username",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/orgs/members/add",
+      "mcp": "lockerless_org_member_add",
+      "skill": "orgs",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Add a person to an organisation or change their role (owner, maintainer, user); only an owner may mint an owner.",
+      "nl": {
+        "pl": [
+          "^dodaj do organizacji (?<slug>[a-z0-9-]+) (?<email>[^\\s]+@[^\\s]+)(?: jako (?<role>owner|maintainer|user))?$"
+        ],
+        "en": [
+          "^add (?<email>[^\\s]+@[^\\s]+) to org(?:anisation|anization)? (?<slug>[a-z0-9-]+)(?: as (?<role>owner|maintainer|user))?$"
+        ]
+      }
+    },
+    {
+      "id": "org.list",
+      "method": "GET",
+      "path": "/api/v1/orgs",
+      "args": [],
+      "uri": "proc://lockerless/orgs/list",
+      "mcp": "lockerless_org_list",
+      "skill": "orgs",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "List the organisations you belong to: role, member count and, for an owner or maintainer, the roster by username.",
+      "nl": {
+        "pl": [
+          "^(?:pokaż|pokaz|lista) organizacje$"
+        ],
+        "en": [
+          "^(?:list|show) orgs$"
+        ]
       }
     },
     {
