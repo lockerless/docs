@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -74,6 +74,11 @@
           "name": "ttl_days",
           "required": false,
           "type": "integer"
+        },
+        {
+          "name": "sensitive",
+          "required": false,
+          "type": "boolean"
         }
       ],
       "uri": "proc://lockerless/secrets/put",
@@ -84,7 +89,7 @@
       ],
       "mutates": true,
       "reveals": false,
-      "summary": "Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it).",
+      "summary": "Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it); sensitive marks an entry that needs the owner’s approval for a foreign lease.",
       "nl": {
         "pl": [
           "^(zapisz|dodaj) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+) dla (?<origin>https://\\S+)$"
@@ -549,6 +554,11 @@
         {
           "name": "owner",
           "required": false
+        },
+        {
+          "name": "days",
+          "required": false,
+          "type": "integer"
         }
       ],
       "uri": "proc://lockerless/projects/share",
@@ -559,7 +569,7 @@
       ],
       "mutates": true,
       "reveals": false,
-      "summary": "Share one field of an entry into a project; the entry keeps its owner and nothing is copied. A colleague’s entry needs owner plus the maintainer_can_share_foreign_entries policy.",
+      "summary": "Share one field of an entry into a project; the entry keeps its owner and nothing is copied. A colleague’s entry needs owner plus the maintainer_can_share_foreign_entries policy; days makes the share expire after that many days.",
       "nl": {
         "pl": [
           "^udostępnij (?:sekret )?(?<entry>[A-Za-z0-9._:-]+) (?:pole )?(?<field>[a-z_]+) w projekcie (?<slug>[a-z0-9-]+)$"
