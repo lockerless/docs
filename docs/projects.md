@@ -152,6 +152,21 @@ curl -s -X POST https://api.lockerless.com/api/v1/approvals/7/decide \
 The inbox never carries an address, and an approval never widens scope: it names one field of one entry, and the lease
 still has to pass origin binding, the ttl window and the entry/share expiry checks.
 
+### Being told, not polling
+
+An inbox is only useful if the owner looks. Configure one webhook and the vault announces `approval.requested`,
+`approval.approved` and `approval.denied`:
+
+```php
+// private/lockerless.config.php
+'notify' => ['webhook_url' => 'https://hooks.example/lockerless', 'timeout' => 3],
+```
+
+A notification is a **side effect, never a dependency**: with no channel the request is simply silent
+(`notified: false, channel: "none"`), and an unreachable or slow endpoint is recorded as `notify.failed` in the owner's
+audit while the caller still gets `pending`. The payload carries an event, an entry, a field, an approval id and
+usernames — never a secret and never an address.
+
 ## Who can reach this entry
 
 A share can be created by somebody else — an organisation admin, or a project maintainer under the policy switch — so
