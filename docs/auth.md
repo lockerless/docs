@@ -83,8 +83,9 @@ lockerless put --name openrouter --origin https://openrouter.ai --field api_key 
 An entry can be marked `sensitive` (`secret.put --sensitive true`). With `policy.require_approval_for_sensitive` on, a
 lease somebody else asks for — through a grant or a project — answers `403 pending_approval`, while the owner's own
 lease always works. The flag is explicit: a `put` without it keeps the current value, so an ordinary update cannot
-quietly unprotect an entry. See [Projects](projects.md) for the mechanics and [Security](security.md) for what is
-still never written down.
+quietly unprotect an entry. The refusal has an answer path: `approval.request` asks, `approval.list` shows the inbox,
+`approval.decide` approves a short window for exactly one lease or denies it. See [Projects](projects.md) for the
+mechanics and [Security](security.md) for what is never written down.
 
 ## Delegation
 
