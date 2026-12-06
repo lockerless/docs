@@ -22,6 +22,8 @@ and the URI Bus read these names from the pinned contract.
 | `project.create` | `POST /api/v1/orgs/{slug}/projects` | `proc://lockerless/projects/create` | `lockerless_project_create` | person | Create a project in an organisation you own or maintain; orgs lists further organisations it also belongs to, comma separated. |
 | `project.share` | `POST /api/v1/projects/{slug}/entries` | `proc://lockerless/projects/share` | `lockerless_project_share` | person | Share one field of an entry into a project; the entry keeps its owner and nothing is copied. A colleague’s entry needs owner plus the maintainer_can_share_foreign_entries policy. |
 | `project.lease` | `POST /api/v1/projects/{slug}/lease` | `proc://lockerless/projects/lease` | `lockerless_project_lease` | person | Lease an entry a project shares, bound to one origin and a short ttl; a member of any organisation the project belongs to may ask. |
+| `project.member.add` | `POST /api/v1/projects/{slug}/members` | `proc://lockerless/projects/members/add` | `lockerless_project_member_add` | person | Add a member of one of the project organisations to the project (owner, maintainer or member); organisation membership alone never grants project access. |
+| `project.member.remove` | `DELETE /api/v1/projects/{slug}/members/{email}` | `proc://lockerless/projects/members/remove` | `lockerless_project_member_remove` | person | Take someone off a project; their entries keep their owner and the next lease they attempt is refused. The last project owner cannot be removed. |
 | `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
 | `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
@@ -33,7 +35,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.8.0, 24 operations.
+Contract version 0.9.0, 26 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
