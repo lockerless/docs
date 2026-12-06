@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -620,6 +620,78 @@
         ],
         "en": [
           "^lease from project (?<slug>[a-z0-9-]+) (?<entry>[A-Za-z0-9._:-]+) (?:field )?(?<field>[a-z_]+)$"
+        ]
+      }
+    },
+    {
+      "id": "project.member.add",
+      "method": "POST",
+      "path": "/api/v1/projects/{slug}/members",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        },
+        {
+          "name": "role",
+          "required": false
+        },
+        {
+          "name": "username",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/projects/members/add",
+      "mcp": "lockerless_project_member_add",
+      "skill": "projects",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Add a member of one of the project organisations to the project (owner, maintainer or member); organisation membership alone never grants project access.",
+      "nl": {
+        "pl": [
+          "^dodaj do projektu (?<slug>[a-z0-9-]+) (?<email>[^\\s]+@[^\\s]+)(?: jako (?<role>owner|maintainer|member))?$"
+        ],
+        "en": [
+          "^add (?<email>[^\\s]+@[^\\s]+) to project (?<slug>[a-z0-9-]+)(?: as (?<role>owner|maintainer|member))?$"
+        ]
+      }
+    },
+    {
+      "id": "project.member.remove",
+      "method": "DELETE",
+      "path": "/api/v1/projects/{slug}/members/{email}",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/projects/members/remove",
+      "mcp": "lockerless_project_member_remove",
+      "skill": "projects",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Take someone off a project; their entries keep their owner and the next lease they attempt is refused. The last project owner cannot be removed.",
+      "nl": {
+        "pl": [
+          "^usuń z projektu (?<slug>[a-z0-9-]+) (?<email>[^\\s]+@[^\\s]+)$"
+        ],
+        "en": [
+          "^remove (?<email>[^\\s]+@[^\\s]+) from project (?<slug>[a-z0-9-]+)$"
         ]
       }
     },
