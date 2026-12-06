@@ -19,6 +19,9 @@ and the URI Bus read these names from the pinned contract.
 | `org.create` | `POST /api/v1/orgs` | `proc://lockerless/orgs/create` | `lockerless_org_create` | person | Create an organisation; the caller becomes its first owner and the slug is unique to it. |
 | `org.member.add` | `POST /api/v1/orgs/{slug}/members` | `proc://lockerless/orgs/members/add` | `lockerless_org_member_add` | person | Add a person to an organisation or change their role (owner, maintainer, user); only an owner may mint an owner. |
 | `org.list` | `GET /api/v1/orgs` | `proc://lockerless/orgs/list` | `lockerless_org_list` | person | List the organisations you belong to: role, member count and, for an owner or maintainer, the roster by username. |
+| `project.create` | `POST /api/v1/orgs/{slug}/projects` | `proc://lockerless/projects/create` | `lockerless_project_create` | person | Create a project in an organisation you own or maintain; orgs lists further organisations it also belongs to, comma separated. |
+| `project.share` | `POST /api/v1/projects/{slug}/entries` | `proc://lockerless/projects/share` | `lockerless_project_share` | person | Share one field of an entry into a project; the entry keeps its owner and nothing is copied. A colleague’s entry needs owner plus the maintainer_can_share_foreign_entries policy. |
+| `project.lease` | `POST /api/v1/projects/{slug}/lease` | `proc://lockerless/projects/lease` | `lockerless_project_lease` | person | Lease an entry a project shares, bound to one origin and a short ttl; a member of any organisation the project belongs to may ask. |
 | `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
 | `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
@@ -30,7 +33,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.7.0, 21 operations.
+Contract version 0.8.0, 24 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
