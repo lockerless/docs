@@ -68,6 +68,19 @@ lockerless rotate-token --id 12          # new secret, same label, scope and win
 lockerless revoke-token --id 12
 ```
 
+## Rotate what is old
+
+```bash
+lockerless rotate-token --id 7              # one token
+lockerless rotate-token --older-than 90     # every live token older than 90 days
+# {"ok":true,"older_than_days":90,"count":2,"rotated":[{"id":3,"label":"oqllm","token":"lk_svc_…"},…]}
+```
+
+`token.list` reports `age_days` and `rotate_due` per token plus the deployment's `max_age_days`
+(`policy.token_max_age_days`, default 90), so "due" is the same fact for the console, the CLI and a cron job. A batch
+that finds nothing old returns `count: 0`; new secrets are shown **once**. `lockerless doctor` warns while a token is
+due, naming it and the exact command.
+
 ## Who can reach a secret
 
 ```bash
