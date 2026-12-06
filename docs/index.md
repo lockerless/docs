@@ -1,7 +1,7 @@
 # lockerless docs
 
 <!-- contract-line:start -->
-**Contract 0.7.0 — 21 operations.**
+**Contract 0.8.0 — 24 operations.**
 <!-- contract-line:end -->
 
 **Lockerless** keeps passwords and API keys encrypted and gives an agent a secret for one origin, for a
