@@ -78,6 +78,14 @@ never silently extends a lifetime. An expired entry refuses `reveal`, `lease` an
 lockerless put --name openrouter --origin https://openrouter.ai --field api_key --value sk-… --ttl-days 30
 ```
 
+## Sensitive entries and approval
+
+An entry can be marked `sensitive` (`secret.put --sensitive true`). With `policy.require_approval_for_sensitive` on, a
+lease somebody else asks for — through a grant or a project — answers `403 pending_approval`, while the owner's own
+lease always works. The flag is explicit: a `put` without it keeps the current value, so an ordinary update cannot
+quietly unprotect an entry. See [Projects](projects.md) for the mechanics and [Security](security.md) for what is
+still never written down.
+
 ## Delegation
 
 A grant lets another person lease one field until it expires or is revoked — never reveal it.
