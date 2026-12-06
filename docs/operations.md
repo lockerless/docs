@@ -24,6 +24,9 @@ and the URI Bus read these names from the pinned contract.
 | `project.lease` | `POST /api/v1/projects/{slug}/lease` | `proc://lockerless/projects/lease` | `lockerless_project_lease` | person | Lease an entry a project shares, bound to one origin and a short ttl; a member of any organisation the project belongs to may ask. |
 | `project.member.add` | `POST /api/v1/projects/{slug}/members` | `proc://lockerless/projects/members/add` | `lockerless_project_member_add` | person | Add a member of one of the project organisations to the project (owner, maintainer or member); organisation membership alone never grants project access. |
 | `project.member.remove` | `DELETE /api/v1/projects/{slug}/members/{email}` | `proc://lockerless/projects/members/remove` | `lockerless_project_member_remove` | person | Take someone off a project; their entries keep their owner and the next lease they attempt is refused. The last project owner cannot be removed. |
+| `approval.request` | `POST /api/v1/approvals` | `proc://lockerless/approvals/request` | `lockerless_approval_request` | person | Ask the owner of a sensitive entry for one lease; name the owner address or the project that shares it. Asking twice returns the same pending request. |
+| `approval.decide` | `POST /api/v1/approvals/{id}/decide` | `proc://lockerless/approvals/decide` | `lockerless_approval_decide` | person | The entry owner approves (one lease inside a short window, 15 minutes by default) or denies a request. |
+| `approval.list` | `GET /api/v1/approvals` | `proc://lockerless/approvals/list` | `lockerless_approval_list` | person | The owner inbox (incoming) and the requester outbox (outgoing), by username, entry, field and status. |
 | `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
 | `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
@@ -35,7 +38,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.10.0, 26 operations.
+Contract version 0.11.0, 29 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
