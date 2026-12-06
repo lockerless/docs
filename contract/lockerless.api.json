@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -940,13 +940,42 @@
       ],
       "mutates": true,
       "reveals": true,
-      "summary": "Rotate a service token in place: a new secret, the same label, scope and expiry window.",
+      "summary": "Rotate a service token in place: a new secret, the same label, scope and window.",
       "nl": {
         "pl": [
           "^(odśwież|odswiez|rotuj|zmień|zmien) token (?<id>\\d+)$"
         ],
         "en": [
           "^(rotate|refresh|renew) token (?<id>\\d+)$"
+        ]
+      }
+    },
+    {
+      "id": "token.rotate.batch",
+      "method": "POST",
+      "path": "/api/v1/tokens/rotate",
+      "args": [
+        {
+          "name": "older_than_days",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/tokens/rotate-older",
+      "mcp": "lockerless_token_rotate_batch",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Rotate every live service token older than N days in one pass and return the new secrets once, so a scheduled job needs no id enumeration.",
+      "nl": {
+        "pl": [
+          "^obr\\u00f3\\u0107|obroc tokeny starsze ni\\u017c (?<older_than_days>\\d+) dni$"
+        ],
+        "en": [
+          "^rotate tokens older than (?<older_than_days>\\d+) days$"
         ]
       }
     },
