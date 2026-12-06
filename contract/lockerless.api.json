@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -702,6 +702,111 @@
         ],
         "en": [
           "^remove (?<email>[^\\s]+@[^\\s]+) from project (?<slug>[a-z0-9-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "approval.request",
+      "method": "POST",
+      "path": "/api/v1/approvals",
+      "args": [
+        {
+          "name": "entry",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true
+        },
+        {
+          "name": "owner",
+          "required": false
+        },
+        {
+          "name": "project",
+          "required": false
+        },
+        {
+          "name": "purpose",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/approvals/request",
+      "mcp": "lockerless_approval_request",
+      "skill": "approvals",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Ask the owner of a sensitive entry for one lease; name the owner address or the project that shares it. Asking twice returns the same pending request.",
+      "nl": {
+        "pl": [
+          "^popro\\u015b o zgod\\u0119 na (?<entry>[A-Za-z0-9._:-]+) (?:pole )?(?<field>[a-z_]+)(?: w projekcie (?<project>[a-z0-9-]+))?$"
+        ],
+        "en": [
+          "^request approval for (?<entry>[A-Za-z0-9._:-]+) (?:field )?(?<field>[a-z_]+)(?: in project (?<project>[a-z0-9-]+))?$"
+        ]
+      }
+    },
+    {
+      "id": "approval.decide",
+      "method": "POST",
+      "path": "/api/v1/approvals/{id}/decide",
+      "args": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "decision",
+          "required": true
+        },
+        {
+          "name": "minutes",
+          "required": false,
+          "type": "integer"
+        }
+      ],
+      "uri": "proc://lockerless/approvals/decide",
+      "mcp": "lockerless_approval_decide",
+      "skill": "approvals",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "The entry owner approves (one lease inside a short window, 15 minutes by default) or denies a request.",
+      "nl": {
+        "pl": [
+          "^(zatwierd\\u017a|zatwierdz|odrzu\\u0107|odrzuc) pro\\u015bb\\u0119 (?<id>\\d+)$"
+        ],
+        "en": [
+          "^(approve|deny) approval (?<id>\\d+)$"
+        ]
+      }
+    },
+    {
+      "id": "approval.list",
+      "method": "GET",
+      "path": "/api/v1/approvals",
+      "args": [],
+      "uri": "proc://lockerless/approvals/list",
+      "mcp": "lockerless_approval_list",
+      "skill": "approvals",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "The owner inbox (incoming) and the requester outbox (outgoing), by username, entry, field and status.",
+      "nl": {
+        "pl": [
+          "^(?:poka\\u017c|pokaz|lista) (?:pro\\u015bby|prosby|zgody)$"
+        ],
+        "en": [
+          "^(?:list|show) approvals$"
         ]
       }
     },
