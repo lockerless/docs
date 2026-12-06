@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -486,6 +486,140 @@
         ],
         "en": [
           "^(?:list|show) orgs$"
+        ]
+      }
+    },
+    {
+      "id": "project.create",
+      "method": "POST",
+      "path": "/api/v1/orgs/{slug}/projects",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "project",
+          "required": true
+        },
+        {
+          "name": "name",
+          "required": false
+        },
+        {
+          "name": "orgs",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/projects/create",
+      "mcp": "lockerless_project_create",
+      "skill": "projects",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Create a project in an organisation you own or maintain; orgs lists further organisations it also belongs to, comma separated.",
+      "nl": {
+        "pl": [
+          "^(?:utwórz|utworz|nowy) projekt (?<project>[a-z0-9-]+) w (?<slug>[a-z0-9-]+)(?: dla (?<orgs>[a-z0-9,-]+))?$"
+        ],
+        "en": [
+          "^(?:create|new) project (?<project>[a-z0-9-]+) in (?<slug>[a-z0-9-]+)(?: with (?<orgs>[a-z0-9,-]+))?$"
+        ]
+      }
+    },
+    {
+      "id": "project.share",
+      "method": "POST",
+      "path": "/api/v1/projects/{slug}/entries",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "entry",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true
+        },
+        {
+          "name": "owner",
+          "required": false
+        }
+      ],
+      "uri": "proc://lockerless/projects/share",
+      "mcp": "lockerless_project_share",
+      "skill": "projects",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Share one field of an entry into a project; the entry keeps its owner and nothing is copied. A colleague’s entry needs owner plus the maintainer_can_share_foreign_entries policy.",
+      "nl": {
+        "pl": [
+          "^udostępnij (?:sekret )?(?<entry>[A-Za-z0-9._:-]+) (?:pole )?(?<field>[a-z_]+) w projekcie (?<slug>[a-z0-9-]+)$"
+        ],
+        "en": [
+          "^share (?:secret )?(?<entry>[A-Za-z0-9._:-]+) (?:field )?(?<field>[a-z_]+) in project (?<slug>[a-z0-9-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "project.lease",
+      "method": "POST",
+      "path": "/api/v1/projects/{slug}/lease",
+      "args": [
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "entry",
+          "required": true
+        },
+        {
+          "name": "field",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "required": true
+        },
+        {
+          "name": "ttl",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "name": "trace_id",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "uri": "proc://lockerless/projects/lease",
+      "mcp": "lockerless_project_lease",
+      "skill": "projects",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": true,
+      "summary": "Lease an entry a project shares, bound to one origin and a short ttl; a member of any organisation the project belongs to may ask.",
+      "nl": {
+        "pl": [
+          "^dzierżaw(?:a|ę) z projektu (?<slug>[a-z0-9-]+) (?<entry>[A-Za-z0-9._:-]+) (?:pole )?(?<field>[a-z_]+)$"
+        ],
+        "en": [
+          "^lease from project (?<slug>[a-z0-9-]+) (?<entry>[A-Za-z0-9._:-]+) (?:field )?(?<field>[a-z_]+)$"
         ]
       }
     },
