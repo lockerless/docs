@@ -192,7 +192,13 @@ exactly the question an owner is trying to answer.
 
 ```bash
 lockerless shares --name stripe-key     # same view from the CLI
+lockerless shares --all                 # every share you own, one list
 ```
+
+The `--all` form is `shares.list` (`GET /api/v1/shares`): one flat row per share across all your entries, with a
+summary of how many entries and how many shares are still active, ordered by entry and kind so two access reviews can
+be diffed. It is owner-only by construction — the queries filter on the calling subject — so nobody sees someone else's
+reach, and a person with no shares gets an empty list rather than an error.
 
 ## Policy switches
 
