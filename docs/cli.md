@@ -68,6 +68,16 @@ lockerless rotate-token --id 12          # new secret, same label, scope and win
 lockerless revoke-token --id 12
 ```
 
+## Who can reach a secret
+
+```bash
+lockerless shares --name stripe-key
+# {"ok":true,"name":"stripe-key","summary":{"grants":1,"projects":1},"shares":[…]}
+```
+
+Every grant and every project share naming that entry, with `expires_at` and `active`, by username — the CLI alias for
+`secret.shares`. Only the owner may ask; see [Projects](projects.md).
+
 ## Diagnose before you use it
 
 `lockerless doctor` checks the five things every other command assumes, and changes nothing:
