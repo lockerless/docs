@@ -63,14 +63,21 @@ local part of the address. Your address is traded once, when you are added, and 
 
 ```mermaid
 flowchart LR
-  P["project<br/>(slice C)"] --> A["organisation: client"]
+  P["project<br/>(see Projects)"] --> A["organisation: client"]
   P --> B["organisation: subcontractor"]
-  A -->|members lease| S["credentials in the vault"]
-  B -->|members lease| S
+  A -->|"admin adds<br/>specific people"| P
+  B -->|"admin adds<br/>specific people"| P
+  P -->|"project members<br/>lease"| S["credentials in the vault"]
 ```
 
-A project will be able to belong to **several** organisations at once — a client's and a subcontractor's — which is
-how real engagements work. Those memberships are what slice C authorises through; nothing is duplicated per project.
+A project can belong to **several** organisations at once — a client's and a subcontractor's — which is how real
+engagements work. But belonging to one of those organisations **does not** put you in the project: an organisation
+owner (or a project owner) adds the specific people who may lease through it, so a new joiner or a contractor hired
+for another job inherits nothing.
+
+!!! warning "Organisation membership is not project access"
+    `org.list` shows you which projects exist; it never makes you a member of them. The answer to "who can use this
+    project" is the project's own roster, written deliberately by an owner — see [Projects](projects.md).
 
 ## Operations
 
