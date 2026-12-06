@@ -16,6 +16,9 @@ and the URI Bus read these names from the pinned contract.
 | `grant.create` | `POST /api/v1/grants` | `proc://lockerless/grants/create` | `lockerless_grant_create` | person | Let another person lease (never reveal) one field, e.g. a team LLM API key. |
 | `grant.list` | `GET /api/v1/grants` | `proc://lockerless/grants/list` | `lockerless_grant_list` | person | List grants given and received. |
 | `grant.revoke` | `DELETE /api/v1/grants/{id}` | `proc://lockerless/grants/revoke` | `lockerless_grant_revoke` | person | Revoke a grant. |
+| `org.create` | `POST /api/v1/orgs` | `proc://lockerless/orgs/create` | `lockerless_org_create` | person | Create an organisation; the caller becomes its first owner and the slug is unique to it. |
+| `org.member.add` | `POST /api/v1/orgs/{slug}/members` | `proc://lockerless/orgs/members/add` | `lockerless_org_member_add` | person | Add a person to an organisation or change their role (owner, maintainer, user); only an owner may mint an owner. |
+| `org.list` | `GET /api/v1/orgs` | `proc://lockerless/orgs/list` | `lockerless_org_list` | person | List the organisations you belong to: role, member count and, for an owner or maintainer, the roster by username. |
 | `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
 | `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and expiry window. |
@@ -27,7 +30,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.6.0, 18 operations.
+Contract version 0.7.0, 21 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`
