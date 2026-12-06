@@ -68,6 +68,31 @@ lockerless rotate-token --id 12          # new secret, same label, scope and win
 lockerless revoke-token --id 12
 ```
 
+## Diagnose before you use it
+
+`lockerless doctor` checks the five things every other command assumes, and changes nothing:
+
+```bash
+lockerless doctor --base https://api.lockerless.com
+#   OK   contract   24 operations, all with path, method, uri and mcp
+#   OK   server     healthy, version 0.8.0
+#   WARN credential credential was stored for https://lockerless.com but this command talks to https://api.lockerless.com
+#   WARN auth       the server sees an anonymous caller; sign in with lockerless login --token … or login --device
+#   OK   mcp        bridge …/packages/cli/bin/mcp, 24 tools
+# doctor: usable — https://api.lockerless.com, contract 0.8.0
+```
+
+| Check | OK | WARN | FAIL |
+| --- | --- | --- | --- |
+| `contract` | every operation has path, method, `uri` and `mcp` | — | an incomplete contract |
+| `server` | health ok, same version as pinned | the vault speaks another contract version | unreachable |
+| `credential` | file 0600, stored for this base | no file, or stored for **another** base | other users can read it |
+| `auth` | who the vault thinks you are, masked | anonymous caller | the request failed |
+| `mcp` | the MCP bridge is present | bridge missing | — |
+
+Exit `0` when nothing failed (warnings are normal), `1` when a check failed, so it can gate a script or a CI step.
+`--json` prints only the report; no token and no full address ever appears in it.
+
 ## Everything else
 
 ```bash
