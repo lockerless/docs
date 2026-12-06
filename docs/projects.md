@@ -121,10 +121,36 @@ answers `403 pending_approval`. The **owner's own lease always works**, and with
 changes nothing. Like `ttl_days`, the argument is explicit: a `put` without `sensitive` keeps the current flag, so an
 ordinary update cannot quietly unprotect an entry.
 
-!!! note "What this does and does not do today"
-    It refuses the foreign lease honestly instead of silently leaking the secret. An approval inbox — a request the
-    owner can accept so the lease then succeeds — is the next slice. Until then the owner's options are to lease it
-    themselves, share the field explicitly, or clear the flag.
+!!! note "The owner has an answer path"
+    `approval.request` asks for one lease, `approval.list` shows the inbox, `approval.decide` approves (a window of
+    minutes, **one** lease) or denies. One approval buys exactly one lease — it is a permission to ask once more, not
+    a standing grant. The lease audit records which approval allowed it.
+
+### Asking, and answering
+
+```bash
+# the caller asks for one lease and names the owner (or the project that shares the entry)
+curl -s -X POST https://api.lockerless.com/api/v1/approvals \
+  -H "Authorization: Bearer $CID" -H 'Content-Type: application/json' \
+  -d '{"entry":"stripe-key","field":"api_key","owner":"ann@acme.example","purpose":"charge 4200"}'
+# {"ok":true,"id":7,"status":"pending","owner":"ann","reused":false}
+
+# the owner sees it, then approves a five-minute window for exactly one lease
+curl -s https://api.lockerless.com/api/v1/approvals -H "Authorization: Bearer $ANN"
+curl -s -X POST https://api.lockerless.com/api/v1/approvals/7/decide \
+  -H "Authorization: Bearer $ANN" -H 'Content-Type: application/json' \
+  -d '{"decision":"approve","minutes":5}'
+# {"ok":true,"status":"approved","expires_at":"…","single_use":true}
+```
+
+| Operation | Who | Effect |
+| --- | --- | --- |
+| `approval.request` | any signed-in person | opens a pending request; asking twice returns the **same** one (no inbox flooding) |
+| `approval.decide` | the **entry owner** only | `approve` → window of 15 min by default (240 max), **one** lease; `deny` closes it; a decided request is final (`409`) |
+| `approval.list` | both sides | owner `incoming`, requester `outgoing`, by username, entry, field, status, `used` |
+
+The inbox never carries an address, and an approval never widens scope: it names one field of one entry, and the lease
+still has to pass origin binding, the ttl window and the entry/share expiry checks.
 
 ## Policy switches
 
