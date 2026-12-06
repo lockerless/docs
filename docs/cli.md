@@ -68,6 +68,26 @@ lockerless rotate-token --id 12          # new secret, same label, scope and win
 lockerless revoke-token --id 12
 ```
 
+## What needs attention
+
+```bash
+lockerless stale
+# {"ok":true,"threshold_days":180,"summary":{"entries":2,"aged":1,"permanent_reach":2},"stale":[
+#   {"entry":"stripe-key","age_days":212,"shares":{"active":2,"permanent":1},"reasons":["aged","permanent_reach"]}]}
+```
+
+The work list behind the reports: an entry is `aged` when nobody has touched it for longer than
+`policy.stale_credential_days` (default 180), and it has `permanent_reach` when an **active** share has **no**
+`expires_at` — a grant from before deadlines, or a project share created without `days`. Revoked and expired shares are
+not reach, so they never appear as a reason. Entries with no reason are omitted, and the list is sorted by age.
+
+Acting on the list uses operations that already exist:
+
+```bash
+lockerless rotate-token --older-than 90        # rotate what is old
+lockerless share --name stripe-key --days 21   # give the reach a deadline next time
+```
+
 ## Rotate what is old
 
 ```bash
