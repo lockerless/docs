@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -161,6 +161,34 @@
         ],
         "en": [
           "^(delete|remove) (secret|password|key) (?<name>[A-Za-z0-9._:-]+)$"
+        ]
+      }
+    },
+    {
+      "id": "secret.shares",
+      "method": "GET",
+      "path": "/api/v1/secrets/{name}/shares",
+      "args": [
+        {
+          "name": "name",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/secrets/shares",
+      "mcp": "lockerless_secret_shares",
+      "skill": "secrets",
+      "principals": [
+        "person"
+      ],
+      "mutates": false,
+      "reveals": false,
+      "summary": "Where this entry is reachable from: every grant and every project share that names it, owner only, by username, with expiry and whether it is still active.",
+      "nl": {
+        "pl": [
+          "^(?:poka\\u017c|pokaz|lista) (?:udost\\u0119pnienia|udostepnienia) (?:sekretu )?(?<name>[A-Za-z0-9._:-]+)$"
+        ],
+        "en": [
+          "^(?:list|show) shares of (?<name>[A-Za-z0-9._:-]+)$"
         ]
       }
     },
