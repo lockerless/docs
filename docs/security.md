@@ -36,6 +36,19 @@ a look-alike host.
 `wellmanifest.secrets/envelope/v1`: AES-256-GCM with AAD = owner + entry, inside SQLite, with a 0600 key
 file outside the document root. Stored values do not appear in logs, in the database file or in the WAL.
 
+## Knowing what needs attention
+
+A vault accumulates quiet debt: an entry nobody has rotated, and reach nobody put a deadline on. `stale.list`
+(`lockerless stale`) reports both, per entry, with reasons rather than a score:
+
+| Reason | Rule |
+| --- | --- |
+| `aged` | not updated for longer than `policy.stale_credential_days` (default 180) |
+| `permanent_reach` | an **active** grant or project share with **no** `expires_at` |
+
+Revoked and expired shares are not reach, so they cannot make an entry look stale. The report is read-only — acting on
+it is `rotate-token --older-than` and re-sharing with `days`.
+
 ## What is never written down
 
 No secret value in the audit trail: reveals, leases, shares, grants, token changes, rotations and expiries
