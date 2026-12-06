@@ -21,6 +21,8 @@ DEFAULT_CONTRACT = "contract/lockerless.api.json"
 OPERATION_BLOCK = re.compile(r"<!-- operations:start -->.*?<!-- operations:end -->", re.S)
 CONTRACT_NOTE = re.compile(r"<!-- contract-note:start -->.*?<!-- contract-note:end -->", re.S)
 CONTRACT_LINE = re.compile(r"<!-- contract-line:start -->.*?<!-- contract-line:end -->", re.S)
+LLMS_OPERATIONS = re.compile(r"<!-- llms-operations:start -->.*?<!-- llms-operations:end -->", re.S)
+LLMS_VERSION = re.compile(r"<!-- llms-version:start -->.*?<!-- llms-version:end -->", re.S)
 
 
 def load_contract(source: str) -> dict:
@@ -83,11 +85,18 @@ def main() -> int:
     )
 
     changed, stale = [], []
-    for page in sorted((root / "docs").rglob("*.md")):
+    pages = sorted((root / "docs").rglob("*.md"))
+    llms = root / "docs" / "llms.txt"
+    if llms.is_file():
+        pages.append(llms)  # plain text, but it quotes the operation count and the version
+    for page in pages:
         text = page.read_text(encoding="utf-8")
         updated = OPERATION_BLOCK.sub(lambda _: table, text)
         updated = CONTRACT_NOTE.sub(lambda _: note, updated)
         updated = CONTRACT_LINE.sub(lambda _: line, updated)
+        count = str(len(contract["operations"]))
+        updated = LLMS_OPERATIONS.sub(lambda _: f"<!-- llms-operations:start -->{count}<!-- llms-operations:end -->", updated)
+        updated = LLMS_VERSION.sub(lambda _: f"<!-- llms-version:start -->{contract['version']}<!-- llms-version:end -->", updated)
         if updated == text:
             continue
         if args.check:
