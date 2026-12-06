@@ -45,6 +45,7 @@ nav:
   - Security: security.md
   - Interfaces: interfaces.md
   - Services: services.md
+  - Organisations: organizations.md
   - Audit: audit.md
   - Migrate: migrate.md
   - API ↗: https://api.lockerless.com/docs/
