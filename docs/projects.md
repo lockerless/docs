@@ -152,6 +152,33 @@ curl -s -X POST https://api.lockerless.com/api/v1/approvals/7/decide \
 The inbox never carries an address, and an approval never widens scope: it names one field of one entry, and the lease
 still has to pass origin binding, the ttl window and the entry/share expiry checks.
 
+## Who can reach this entry
+
+A share can be created by somebody else — an organisation admin, or a project maintainer under the policy switch — so
+the owner needs a way to look. `secret.shares` is that view: every grant and every project share naming the entry,
+owner only, with usernames instead of addresses.
+
+```bash
+curl -s https://api.lockerless.com/api/v1/secrets/stripe-key/shares -H "Authorization: Bearer $TOKEN"
+# {"ok":true,"name":"stripe-key","summary":{"grants":1,"projects":1},"shares":[
+#   {"kind":"grant","id":3,"field":"api_key","grantee":"ben","expires_at":"2026-12-13T…","active":true},
+#   {"kind":"project","id":1,"field":"api_key","project":"billing","project_name":"Billing integration",
+#    "added_by":"ben","expires_at":null,"active":true}]}
+```
+
+| Row | Carries | `active` means |
+| --- | --- | --- |
+| `grant` | `grantee` (username), `field`, `expires_at` | not revoked **and** not expired |
+| `project` | `project`, `project_name`, `added_by` (username), `field`, `expires_at` | not revoked and not past its deadline |
+
+Two deliberate choices: only the owner can ask (anyone else gets `404`, so the endpoint is not an existence oracle), and
+a revoked or expired share **stays in the list** as `active: false` — "it used to be shared and is not any more" is
+exactly the question an owner is trying to answer.
+
+```bash
+lockerless shares --name stripe-key     # same view from the CLI
+```
+
 ## Policy switches
 
 | Config `policy` key | Default | Effect |
