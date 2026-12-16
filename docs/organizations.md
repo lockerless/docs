@@ -31,18 +31,18 @@ claim one name, like a GitHub org), and a **membership never carries a secret** 
 
 ```bash
 # 1. create the team — you become its first owner
-curl -s -X POST https://api.lockerless.com/api/v1/orgs \
+curl -s -X POST https://lockerless.com/api/v1/orgs \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"slug":"acme","name":"ACME sp. z o.o."}'
 # {"ok":true,"slug":"acme","name":"ACME sp. z o.o.","role":"owner","username":"tom","members":1}
 
 # 2. add a colleague; the address is used once, here
-curl -s -X POST https://api.lockerless.com/api/v1/orgs/acme/members \
+curl -s -X POST https://lockerless.com/api/v1/orgs/acme/members \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"email":"bob@example.com","role":"maintainer","username":"bob"}'
 
 # 3. see where you belong
-curl -s https://api.lockerless.com/api/v1/orgs -H "Authorization: Bearer $TOKEN"
+curl -s https://lockerless.com/api/v1/orgs -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json

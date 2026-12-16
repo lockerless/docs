@@ -38,28 +38,28 @@ flowchart LR
 
 ```bash
 # client + subcontractor in one project; ann becomes its first owner and only member
-curl -s -X POST https://api.lockerless.com/api/v1/orgs/acme/projects \
+curl -s -X POST https://lockerless.com/api/v1/orgs/acme/projects \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"project":"billing","name":"Billing integration","orgs":"clientco"}'
 
 # cid is in clientco but not in the project — no access yet
-curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/lease \
+curl -s -X POST https://lockerless.com/api/v1/projects/billing/lease \
   -H "Authorization: Bearer $CID_TOKEN" -H 'Content-Type: application/json' \
   -d '{"entry":"stripe-key","field":"api_key","origin":"https://api.stripe.com","purpose":"charge","ttl":30}'
 # 403 {"error":"forbidden","message":"Nie dodano Cię do tego projektu; …"}
 
 # the organisation admin adds exactly the person who needs it
-curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/members \
+curl -s -X POST https://lockerless.com/api/v1/projects/billing/members \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"email":"cid@client.example","role":"member","username":"cid"}'
 
 # share one field; the entry keeps its owner
-curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/entries \
+curl -s -X POST https://lockerless.com/api/v1/projects/billing/entries \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"entry":"stripe-key","field":"api_key"}'
 
 # now the lease works — one origin, 15–300 s
-curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/lease \
+curl -s -X POST https://lockerless.com/api/v1/projects/billing/lease \
   -H "Authorization: Bearer $CID_TOKEN" -H 'Content-Type: application/json' \
   -d '{"entry":"stripe-key","field":"api_key","origin":"https://api.stripe.com","purpose":"charge 4200","ttl":30,"trace_id":"job-42.step-1"}'
 ```
@@ -97,7 +97,7 @@ A project share is a reference, so it can also end on its own. `days` makes it e
 deadline and the audit keeps it:
 
 ```bash
-curl -s -X POST https://api.lockerless.com/api/v1/projects/billing/entries \
+curl -s -X POST https://lockerless.com/api/v1/projects/billing/entries \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"entry":"stripe-key","field":"api_key","days":21}'
 # {"ok":true,"project":"billing","entry":"stripe-key","field":"api_key","owner":"ann","expires_at":"2026-12-27T…"}
@@ -111,7 +111,7 @@ a new share. Re-sharing with `days` resets the clock; omitting `days` (or `0`) m
 Mark an entry with `sensitive` when a colleague leasing it would be worse than an inconvenience:
 
 ```bash
-curl -s -X PUT https://api.lockerless.com/api/v1/secrets/stripe-live \
+curl -s -X PUT https://lockerless.com/api/v1/secrets/stripe-live \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"origin":"https://api.stripe.com","field":"api_key","value":"sk_live_…","sensitive":true}'
 ```
@@ -130,14 +130,14 @@ ordinary update cannot quietly unprotect an entry.
 
 ```bash
 # the caller asks for one lease and names the owner (or the project that shares the entry)
-curl -s -X POST https://api.lockerless.com/api/v1/approvals \
+curl -s -X POST https://lockerless.com/api/v1/approvals \
   -H "Authorization: Bearer $CID" -H 'Content-Type: application/json' \
   -d '{"entry":"stripe-key","field":"api_key","owner":"ann@acme.example","purpose":"charge 4200"}'
 # {"ok":true,"id":7,"status":"pending","owner":"ann","reused":false}
 
 # the owner sees it, then approves a five-minute window for exactly one lease
-curl -s https://api.lockerless.com/api/v1/approvals -H "Authorization: Bearer $ANN"
-curl -s -X POST https://api.lockerless.com/api/v1/approvals/7/decide \
+curl -s https://lockerless.com/api/v1/approvals -H "Authorization: Bearer $ANN"
+curl -s -X POST https://lockerless.com/api/v1/approvals/7/decide \
   -H "Authorization: Bearer $ANN" -H 'Content-Type: application/json' \
   -d '{"decision":"approve","minutes":5}'
 # {"ok":true,"status":"approved","expires_at":"…","single_use":true}
@@ -174,7 +174,7 @@ the owner needs a way to look. `secret.shares` is that view: every grant and eve
 owner only, with usernames instead of addresses.
 
 ```bash
-curl -s https://api.lockerless.com/api/v1/secrets/stripe-key/shares -H "Authorization: Bearer $TOKEN"
+curl -s https://lockerless.com/api/v1/secrets/stripe-key/shares -H "Authorization: Bearer $TOKEN"
 # {"ok":true,"name":"stripe-key","summary":{"grants":1,"projects":1},"shares":[
 #   {"kind":"grant","id":3,"field":"api_key","grantee":"ben","expires_at":"2026-12-13T…","active":true},
 #   {"kind":"project","id":1,"field":"api_key","project":"billing","project_name":"Billing integration",

@@ -1,14 +1,15 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.15.0",
+  "version": "0.17.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
     "provider": "https://personauth.com",
     "web_client_id": "lockerless-com",
     "cli_client_id": "lockerless-cli",
-    "service_token_prefix": "lk_svc_"
+    "service_token_prefix": "lk_svc_",
+    "catalog_token_prefix": "lk_cat_"
   },
   "dsl": {
     "grammar": "<operation> (<key>=<value> | <key>=\"<quoted value>\")*",
@@ -50,20 +51,108 @@
         },
         {
           "name": "origin",
-          "required": true
+          "required": false
+        },
+        {
+          "name": "credential_type",
+          "required": false,
+          "enum": [
+            "login_host",
+            "login_password",
+            "api_token",
+            "ssh_key",
+            "database",
+            "oauth_client",
+            "custom"
+          ]
         },
         {
           "name": "field",
-          "required": true,
+          "required": false,
           "enum": [
-            "api_key",
             "username",
-            "password"
+            "password",
+            "api_key",
+            "token",
+            "host",
+            "port",
+            "url",
+            "database",
+            "client_id",
+            "client_secret",
+            "private_key",
+            "passphrase",
+            "totp_secret"
           ]
         },
         {
           "name": "value",
-          "required": true,
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "fields",
+          "required": false,
+          "type": "object",
+          "secret": true
+        },
+        {
+          "name": "username",
+          "required": false
+        },
+        {
+          "name": "password",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "api_key",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "token",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "host",
+          "required": false
+        },
+        {
+          "name": "port",
+          "required": false
+        },
+        {
+          "name": "url",
+          "required": false
+        },
+        {
+          "name": "database",
+          "required": false
+        },
+        {
+          "name": "client_id",
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "private_key",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "passphrase",
+          "required": false,
+          "secret": true
+        },
+        {
+          "name": "totp_secret",
+          "required": false,
           "secret": true
         },
         {
@@ -79,6 +168,27 @@
           "name": "sensitive",
           "required": false,
           "type": "boolean"
+        },
+        {
+          "name": "scope",
+          "required": false,
+          "description": "Project address as scope://<domain>/<org>/<project> or <domain>/<org>/<project> (wellmanifest/scope SCOPE-URI-001, SCOPE-PATH-001). Stored canonically; absent keeps the entry where it is."
+        },
+        {
+          "name": "auto_scope",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "name": "provenance",
+          "required": false,
+          "type": "object",
+          "secret": true
+        },
+        {
+          "name": "verified_status",
+          "required": false,
+          "enum": ["unknown", "working", "failed", "stale"]
         }
       ],
       "uri": "proc://lockerless/secrets/put",
@@ -89,7 +199,7 @@
       ],
       "mutates": true,
       "reveals": false,
-      "summary": "Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it); sensitive marks an entry that needs the owner’s approval for a foreign lease.",
+      "summary": "Store or update one field (`field` + `value`) or an atomic typed credential (`credential_type` + `fields` map or typed args such as `host`, `port`, `username`, `password`, `api_key`, `database`, `client_id`, `client_secret`, `private_key`) bound to an HTTPS origin (or derived from `host`/`url`), optionally placed in a scope://<domain>/<org>/<project> project.",
       "nl": {
         "pl": [
           "^(zapisz|dodaj) (hasło|haslo|klucz|sekret) (?<name>[A-Za-z0-9._:-]+) dla (?<origin>https://\\S+)$"
@@ -98,6 +208,50 @@
           "^(save|add|store) (secret|password|key) (?<name>[A-Za-z0-9._:-]+) for (?<origin>https://\\S+)$"
         ]
       }
+    },
+    {
+      "id": "secret.verify",
+      "method": "POST",
+      "path": "/api/v1/secrets/{name}/verify",
+      "args": [
+        { "name": "name", "required": true },
+        { "name": "status", "required": false, "enum": ["unknown", "working", "failed", "stale", "invalidated", "invalidated_changed", "invalidated_compromised"] },
+        { "name": "invalidation_reason", "required": false, "enum": ["changed", "compromised"] },
+        { "name": "reason", "required": false },
+        { "name": "scope", "required": false },
+        { "name": "provenance", "required": false, "type": "object", "secret": true },
+        { "name": "source_device", "required": false },
+        { "name": "copied_from_device", "required": false },
+        { "name": "key_path", "required": false },
+        { "name": "fingerprint", "required": false },
+        { "name": "verified_from_device", "required": false },
+        { "name": "verified_note", "required": false }
+      ],
+      "uri": "proc://lockerless/secrets/verify",
+      "mcp": "lockerless_secret_verify",
+      "skill": "secrets",
+      "principals": ["person"],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Record encrypted sensitive device provenance and working-status check for an entry.",
+      "nl": { "pl": [], "en": [] }
+    },
+    {
+      "id": "secret.activity",
+      "method": "GET",
+      "path": "/api/v1/secrets/{name}/activity",
+      "args": [
+        { "name": "name", "required": true },
+        { "name": "limit", "required": false, "type": "integer" }
+      ],
+      "uri": "proc://lockerless/secrets/activity",
+      "mcp": "lockerless_secret_activity",
+      "skill": "audit",
+      "principals": ["person"],
+      "mutates": false,
+      "reveals": false,
+      "summary": "Return dual-source entry telemetry: durable Lockerless use/modify counters + audit rows and permission-gated 3-day UriBus events.",
+      "nl": { "pl": [], "en": [] }
     },
     {
       "id": "secret.get",
@@ -112,9 +266,19 @@
           "name": "field",
           "required": false,
           "enum": [
-            "api_key",
             "username",
-            "password"
+            "password",
+            "api_key",
+            "token",
+            "host",
+            "port",
+            "url",
+            "database",
+            "client_id",
+            "client_secret",
+            "private_key",
+            "passphrase",
+            "totp_secret"
           ]
         }
       ],
@@ -255,9 +419,19 @@
           "name": "field",
           "required": true,
           "enum": [
-            "api_key",
             "username",
-            "password"
+            "password",
+            "api_key",
+            "token",
+            "host",
+            "port",
+            "url",
+            "database",
+            "client_id",
+            "client_secret",
+            "private_key",
+            "passphrase",
+            "totp_secret"
           ]
         },
         {
@@ -316,9 +490,19 @@
           "name": "field",
           "required": false,
           "enum": [
-            "api_key",
             "username",
-            "password"
+            "password",
+            "api_key",
+            "token",
+            "host",
+            "port",
+            "url",
+            "database",
+            "client_id",
+            "client_secret",
+            "private_key",
+            "passphrase",
+            "totp_secret"
           ]
         },
         {
@@ -390,15 +574,29 @@
         },
         {
           "name": "email",
-          "required": true
+          "required": false
+        },
+        {
+          "name": "recipient",
+          "required": false
         },
         {
           "name": "field",
           "required": true,
           "enum": [
-            "api_key",
             "username",
-            "password"
+            "password",
+            "api_key",
+            "token",
+            "host",
+            "port",
+            "url",
+            "database",
+            "client_id",
+            "client_secret",
+            "private_key",
+            "passphrase",
+            "totp_secret"
           ]
         },
         {
@@ -898,6 +1096,10 @@
           "required": true
         },
         {
+          "name": "permission",
+          "required": false
+        },
+        {
           "name": "days",
           "required": false,
           "type": "integer"
@@ -911,7 +1113,7 @@
       ],
       "mutates": true,
       "reveals": true,
-      "summary": "Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *).",
+      "summary": "Issue lease authority (default) or catalog.read for the selected named servers.",
       "nl": {
         "pl": [
           "^(utwórz|utworz|nowy) token (?<label>[A-Za-z0-9._:-]+) (do|dla) (?<entries>[A-Za-z0-9._:,*-]+)$"
@@ -919,6 +1121,35 @@
         "en": [
           "^(create|new) token (?<label>[A-Za-z0-9._:-]+) for (?<entries>[A-Za-z0-9._:,*-]+)$"
         ]
+      }
+    },
+    {
+      "id": "token.catalog-scope",
+      "method": "PUT",
+      "path": "/api/v1/tokens/{id}/entries",
+      "args": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "entries",
+          "required": true
+        }
+      ],
+      "uri": "proc://lockerless/tokens/catalog-scope",
+      "mcp": "lockerless_token_catalog_scope",
+      "skill": "tokens",
+      "principals": [
+        "person"
+      ],
+      "mutates": true,
+      "reveals": false,
+      "summary": "Replace the named servers visible through an active catalog grant.",
+      "nl": {
+        "pl": [],
+        "en": []
       }
     },
     {
@@ -1020,7 +1251,7 @@
       ],
       "mutates": true,
       "reveals": false,
-      "summary": "Start a device authorization for a CLI: returns a device code and a short user code a person approves.",
+      "summary": "Start a CLI service-token request. The signed-in owner selects entries and lifetime when approving the user code.",
       "nl": {
         "pl": [],
         "en": []
@@ -1034,6 +1265,15 @@
         {
           "name": "user_code",
           "required": true
+        },
+        {
+          "name": "entries",
+          "required": true
+        },
+        {
+          "name": "days",
+          "required": true,
+          "type": "integer"
         }
       ],
       "uri": "proc://lockerless/auth/device/approve",
@@ -1044,7 +1284,7 @@
       ],
       "mutates": true,
       "reveals": false,
-      "summary": "Approve a pending user code as the signed-in person; the code is bound to that account.",
+      "summary": "Authorize this CLI service token for specified owned entry names (comma-separated) and a lifetime of 1–365 days.",
       "nl": {
         "pl": [],
         "en": []

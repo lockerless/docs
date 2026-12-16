@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bridge the lockerless audit trail into URTLog records.
 
-    python3 scripts/lockerless_audit_bridge.py --base https://api.lockerless.com --token lk_svc_… --limit 100
+    python3 scripts/lockerless_audit_bridge.py --base https://lockerless.com --token lk_svc_… --limit 100
     python3 scripts/lockerless_audit_bridge.py --base http://127.0.0.1:8080 --jsonl > events.jsonl
 
 Every audit row becomes one `UrtEventRecord`:

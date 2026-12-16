@@ -1,7 +1,7 @@
 # lockerless docs
 
 <!-- contract-line:start -->
-**Contract 0.15.0 — 33 operations.**
+**Contract 0.17.0 — 36 operations.**
 <!-- contract-line:end -->
 
 **Lockerless** keeps passwords and API keys encrypted and gives an agent a secret for one origin, for a
@@ -36,18 +36,18 @@ php app/tests/smoke.php http://localhost:8080   # full suite
 
 ## Or call the API directly
 
-The same operations are served by **<https://api.lockerless.com>**:
+The same operations are served by **<https://lockerless.com>**:
 
 ```bash
-curl -s https://api.lockerless.com/api/v1/health          # {"ok":true,"service":"lockerless","version":"0.5.0"}
-curl -s https://api.lockerless.com/api/v1/contract        # machine-readable: 18 operations
+curl -s https://lockerless.com/api/v1/health          # {"ok":true,"service":"lockerless","version":"…"}
+curl -s https://lockerless.com/api/v1/contract        # machine-readable: every operation
 ```
 
 For agents: <https://docs.lockerless.com/llms.txt> is a single-file index of these pages plus the
 contract, OpenAPI and MCP wiring.
 
 Base URL, the device-login `curl` flow, MCP wiring and A2A are documented at
-[api.lockerless.com/docs](https://api.lockerless.com/docs/).
+[api.lockerless.com/docs](https://lockerless.com/openapi.json).
 
 ## Log the CLI in once, then never paste a token
 

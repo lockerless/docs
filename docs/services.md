@@ -22,7 +22,7 @@ sequenceDiagram
 ```python
 from lockerless_lease import Client, leased_call
 
-client = Client("https://api.lockerless.com", token=os.environ["LK_TOKEN"])
+client = Client("https://lockerless.com", token=os.environ["LK_TOKEN"])
 status, body = leased_call(
     client, "openrouter", "https://openrouter.ai", "api_key",
     "https://openrouter.ai/api/v1/models",

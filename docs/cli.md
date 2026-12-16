@@ -118,13 +118,13 @@ sees zeros, not your reach. See [Projects](projects.md#who-can-reach-this-entry)
 `lockerless doctor` checks the five things every other command assumes, and changes nothing:
 
 ```bash
-lockerless doctor --base https://api.lockerless.com
+lockerless doctor --base https://lockerless.com
 #   OK   contract   24 operations, all with path, method, uri and mcp
 #   OK   server     healthy, version 0.8.0
-#   WARN credential credential was stored for https://lockerless.com but this command talks to https://api.lockerless.com
+#   WARN credential credential was stored for https://lockerless.com but this command talks to https://lockerless.com
 #   WARN auth       the server sees an anonymous caller; sign in with lockerless login --token … or login --device
 #   OK   mcp        bridge …/packages/cli/bin/mcp, 24 tools
-# doctor: usable — https://api.lockerless.com, contract 0.8.0
+# doctor: usable — https://lockerless.com, contract 0.8.0
 ```
 
 | Check | OK | WARN | FAIL |
