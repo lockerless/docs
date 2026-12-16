@@ -7,7 +7,9 @@ and the URI Bus read these names from the pinned contract.
 | Operation | REST | URI Bus | MCP | Principal | Summary |
 | --- | --- | --- | --- | --- | --- |
 | `secret.list` | `GET /api/v1/secrets` | `proc://lockerless/secrets/list` | `lockerless_secret_list` | person, service | List secret names, origins and field names (never values). |
-| `secret.put` | `PUT /api/v1/secrets/{name}` | `proc://lockerless/secrets/put` | `lockerless_secret_put` | person | Store or update one field of a secret bound to an HTTPS origin; ttl_days bounds the entry lifetime (0 clears the expiry, absent keeps it); sensitive marks an entry that needs the owner’s approval for a foreign lease. |
+| `secret.put` | `PUT /api/v1/secrets/{name}` | `proc://lockerless/secrets/put` | `lockerless_secret_put` | person | Store or update one field (`field` + `value`) or an atomic typed credential (`credential_type` + `fields` map or typed args such as `host`, `port`, `username`, `password`, `api_key`, `database`, `client_id`, `client_secret`, `private_key`) bound to an HTTPS origin (or derived from `host`/`url`), optionally placed in a scope://<domain>/<org>/<project> project. |
+| `secret.verify` | `POST /api/v1/secrets/{name}/verify` | `proc://lockerless/secrets/verify` | `lockerless_secret_verify` | person | Record encrypted sensitive device provenance and working-status check for an entry. |
+| `secret.activity` | `GET /api/v1/secrets/{name}/activity` | `proc://lockerless/secrets/activity` | `lockerless_secret_activity` | person | Return dual-source entry telemetry: durable Lockerless use/modify counters + audit rows and permission-gated 3-day UriBus events. |
 | `secret.get` | `POST /api/v1/secrets/{name}/reveal` | `proc://lockerless/secrets/reveal` | `lockerless_secret_get` | person | Reveal one field to its owner (audited). Agents use lease.issue instead. |
 | `secret.delete` | `DELETE /api/v1/secrets/{name}` | `proc://lockerless/secrets/delete` | `lockerless_secret_delete` | person | Delete a secret with its grants. |
 | `shares.list` | `GET /api/v1/shares` | `proc://lockerless/shares/list` | `lockerless_shares_list` | person | Every share you own in one list: entry, kind, field, target (username or project name), expiry and whether it is still active. |
@@ -30,19 +32,20 @@ and the URI Bus read these names from the pinned contract.
 | `approval.request` | `POST /api/v1/approvals` | `proc://lockerless/approvals/request` | `lockerless_approval_request` | person | Ask the owner of a sensitive entry for one lease; name the owner address or the project that shares it. Asking twice returns the same pending request. |
 | `approval.decide` | `POST /api/v1/approvals/{id}/decide` | `proc://lockerless/approvals/decide` | `lockerless_approval_decide` | person | The entry owner approves (one lease inside a short window, 15 minutes by default) or denies a request. |
 | `approval.list` | `GET /api/v1/approvals` | `proc://lockerless/approvals/list` | `lockerless_approval_list` | person | The owner inbox (incoming) and the requester outbox (outgoing), by username, entry, field and status. |
-| `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Create a service token for oqllm, tellmesh or an agent, limited to named entries (comma separated or *). |
+| `token.create` | `POST /api/v1/tokens` | `proc://lockerless/tokens/create` | `lockerless_token_create` | person | Issue lease authority (default) or catalog.read for the selected named servers. |
+| `token.catalog-scope` | `PUT /api/v1/tokens/{id}/entries` | `proc://lockerless/tokens/catalog-scope` | `lockerless_token_catalog_scope` | person | Replace the named servers visible through an active catalog grant. |
 | `token.list` | `GET /api/v1/tokens` | `proc://lockerless/tokens/list` | `lockerless_token_list` | person | List service tokens (prefix and scope only). |
 | `token.rotate` | `POST /api/v1/tokens/{id}/rotate` | `proc://lockerless/tokens/rotate` | `lockerless_token_rotate` | person | Rotate a service token in place: a new secret, the same label, scope and window. |
 | `token.rotate.batch` | `POST /api/v1/tokens/rotate` | `proc://lockerless/tokens/rotate-older` | `lockerless_token_rotate_batch` | person | Rotate every live service token older than N days in one pass and return the new secrets once, so a scheduled job needs no id enumeration. |
-| `auth.device.start` | `POST /api/v1/auth/device` | `proc://lockerless/auth/device/start` | `lockerless_auth_device_start` | anonymous | Start a device authorization for a CLI: returns a device code and a short user code a person approves. |
-| `auth.device.approve` | `POST /api/v1/auth/device/{user_code}/approve` | `proc://lockerless/auth/device/approve` | `lockerless_auth_device_approve` | person | Approve a pending user code as the signed-in person; the code is bound to that account. |
+| `auth.device.start` | `POST /api/v1/auth/device` | `proc://lockerless/auth/device/start` | `lockerless_auth_device_start` | anonymous | Start a CLI service-token request. The signed-in owner selects entries and lifetime when approving the user code. |
+| `auth.device.approve` | `POST /api/v1/auth/device/{user_code}/approve` | `proc://lockerless/auth/device/approve` | `lockerless_auth_device_approve` | person | Authorize this CLI service token for specified owned entry names (comma-separated) and a lifetime of 1–365 days. |
 | `auth.device.token` | `POST /api/v1/auth/device/token` | `proc://lockerless/auth/device/token` | `lockerless_auth_device_token` | anonymous | Poll once: mint the service token for an approved code; pending, expired and consumed are refusals. |
 | `token.revoke` | `DELETE /api/v1/tokens/{id}` | `proc://lockerless/tokens/revoke` | `lockerless_token_revoke` | person | Revoke a service token. |
 | `audit.list` | `GET /api/v1/audit` | `proc://lockerless/audit/list` | `lockerless_audit_list` | person | Secret-free audit trail of reveals, leases, shares and grants. |
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.15.0, 33 operations.
+Contract version 0.17.0, 36 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`

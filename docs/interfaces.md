@@ -2,7 +2,7 @@
 
 | Interface | Entry point | Notes |
 | --- | --- | --- |
-| REST | `/api/v1/*` | JSON in, JSON out, `Cache-Control: no-store` — live at <https://api.lockerless.com/api/v1/health> |
+| REST | `/api/v1/*` | JSON in, JSON out, `Cache-Control: no-store` — live at <https://lockerless.com/api/v1/health> |
 | Console | `/` | secrets, DSL box, one-time links, tokens, grants, audit |
 | One-time link | `/s/<token>` | first click consumes a view; the key stays in the fragment |
 | A2A | `POST /a2a` | JSON-RPC `message/send`; card at `/.well-known/agent-card.json` |
@@ -18,12 +18,13 @@ Machine descriptions of the live surface:
 
 | Format | URL | What it is |
 | --- | --- | --- |
-| contract | <https://api.lockerless.com/api/v1/contract> | the pinned JSON the CLI, MCP and URI Bus resolve |
-| OpenAPI 3.1 | <https://api.lockerless.com/openapi.json> | the same 18 operations for generic tooling |
+| contract | <https://lockerless.com/api/v1/contract> | the pinned JSON the CLI, MCP and URI Bus resolve |
+| OpenAPI 3.1 | <https://lockerless.com/openapi.json> | generated from the contract on every request: every operation, for generic tooling |
+| llms.txt | <https://lockerless.com/llms.txt> | the same list for language models, also generated |
 
 ```mermaid
 flowchart TD
-  contract["app/contract/lockerless.api.json<br/>18 operations · 0.5.0"]
+  contract["app/contract/lockerless.api.json<br/>pinned, versioned"]
   contract --> rest["REST /api/v1/*"]
   contract --> uri["URI Bus proc://lockerless/…"]
   contract --> mcp["MCP tool names"]

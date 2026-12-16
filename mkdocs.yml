@@ -49,7 +49,8 @@ nav:
   - Projects: projects.md
   - Audit: audit.md
   - Migrate: migrate.md
-  - API ↗: https://api.lockerless.com/docs/
+  - New portal: portal.md
+  - OpenAPI ↗: https://lockerless.com/openapi.json
 
 markdown_extensions:
   - admonition

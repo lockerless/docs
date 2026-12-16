@@ -6,7 +6,7 @@ mesh needs that trail in **one trace**: who acted, which credential, which lease
 turns `audit.list` rows into `UrtEventRecord` objects.
 
 ```bash
-python3 scripts/lockerless_audit_bridge.py --base https://api.lockerless.com --token lk_svc_… --limit 200 --jsonl
+python3 scripts/lockerless_audit_bridge.py --base https://lockerless.com --token lk_svc_… --limit 200 --jsonl
 ```
 
 ## Field mapping
@@ -63,7 +63,7 @@ A lease therefore becomes the trace that ties an actor to the call it authorised
 Since contract `0.6.0`, `lease.issue` accepts an optional `trace_id`:
 
 ```bash
-curl -s -X POST https://api.lockerless.com/api/v1/secrets/openrouter/lease \
+curl -s -X POST https://lockerless.com/api/v1/secrets/openrouter/lease \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"origin":"https://openrouter.ai","field":"api_key","purpose":"job 42","ttl":30,"trace_id":"job-42.step-1"}'
 ```
@@ -82,4 +82,4 @@ curl -s -X POST https://api.lockerless.com/api/v1/secrets/openrouter/lease \
 
 
 Related: [Security](security.md) (what is never logged), [Services](services.md) (lease-around-call),
-[Operations](operations.md) (`audit.list` among the 18 operations).
+[Operations](operations.md) (`audit.list` among the contract operations).

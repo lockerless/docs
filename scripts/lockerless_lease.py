@@ -8,7 +8,7 @@ or a body, the call happens, and the value is dropped — never logged, never ca
 
     from lockerless_lease import Client, lease, leased_call
 
-    client = Client("https://api.lockerless.com", token=os.environ["LK_TOKEN"])
+    client = Client("https://lockerless.com", token=os.environ["LK_TOKEN"])
     answer = leased_call(client, "openrouter", "https://openrouter.ai", "api_key",
                          "https://openrouter.ai/api/v1/models",
                          header="Authorization", template="Bearer {secret}")
