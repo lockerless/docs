@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Remove stray retention-days line from build.yml deploy shell block",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/build.yml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "6a86e575686885aeb010f14775a8ffe09527125e",
+    "targetBranch": "main",
+    "outcome": "Remove stray YAML key 'retention-days: 14' from the bash run block of the deploy step in .github/workflows/build.yml.",
+    "nonGoals": [
+      "Modify MkDocs site pages or documentation build steps."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 5,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Remove the misplaced retention-days: 14 line at the end of .github/workflows/build.yml.",
+      "components": [
+        {
+          "name": "docs-deploy-workflow",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert through protected review."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base origin/main --head HEAD",
+          "wellman check"
+        ],
+        "evidence": "GOV-PASS and wellman check reports 0 errors."
+      }
+    ]
+  }
+}
