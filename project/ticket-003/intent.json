@@ -1,0 +1,76 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Add docs/README.md index and exclude README.md from MkDocs build",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "mkdocs.yml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1b076e0c09a5990e4fadc0ed1bc9a3f1a18c963f",
+    "targetBranch": "main",
+    "outcome": "Add docs/README.md documentation index (wellmanifest/docs S3) and exclude docs/README.md from strict MkDocs site output.",
+    "nonGoals": [
+      "Modify API contract or prose pages."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Create docs/README.md indexing all docs/*.md pages plus errors/README.md, and add exclude_docs: README.md to mkdocs.yml.",
+      "components": [
+        {
+          "name": "docs-index",
+          "paths": [
+            "docs/README.md",
+            "mkdocs.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert through protected review."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh --base origin/main --head HEAD",
+          "python3 scripts/sync-contract.py --check",
+          "mkdocs build --strict",
+          "wellman check"
+        ],
+        "evidence": "GOV-PASS, docs match contract, mkdocs build --strict passes, and wellman check reports 0 errors."
+      }
+    ]
+  }
+}
