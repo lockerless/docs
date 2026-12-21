@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-005",
+  "summary": "Sync lockerless/docs to Contract 0.18.0 (passkey credential_type)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-005/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "contract/lockerless.api.json",
+    "docs/README.md",
+    "docs/index.md",
+    "docs/llms.txt",
+    "docs/operations.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "33b982b0420b3ee1ba5a8b610d8a950b90f75dd7",
+    "targetBranch": "main",
+    "outcome": "Vendor API Contract 0.18.0 (passkey credential_type) into lockerless/docs and update generated contract headers and docs/README.md.",
+    "nonGoals": [
+      "Modify MkDocs site theme or Plesk deployment workflow."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 5,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Run sync-contract.py --vendor against Contract 0.18.0 and update docs/README.md header.",
+      "components": [
+        {
+          "name": "contract-pin",
+          "paths": [
+            "contract/lockerless.api.json"
+          ]
+        },
+        {
+          "name": "generated-docs-pages",
+          "paths": [
+            "docs/index.md",
+            "docs/llms.txt",
+            "docs/operations.md",
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert through protected review."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 scripts/sync-contract.py --check",
+          "mkdocs build --strict",
+          "./project/governance-check.sh --base origin/main --head HEAD",
+          "wellman check"
+        ],
+        "evidence": "docs match Contract 0.18.0, mkdocs strict passes, GOV-PASS, and wellman check reports 0 errors."
+      }
+    ]
+  }
+}

@@ -45,7 +45,7 @@ and the URI Bus read these names from the pinned contract.
 <!-- operations:end -->
 
 <!-- contract-note:start -->
-Contract version 0.17.0, 36 operations.
+Contract version 0.18.0, 36 operations.
 <!-- contract-note:end -->
 
 DSL and Polish/English sentences reach the same operations through `POST /api/v1/run`

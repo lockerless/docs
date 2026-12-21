@@ -1,7 +1,7 @@
 {
   "schema": "wellmanifest.nl-api-llm/api-manifest/v1",
   "service": "lockerless",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Lockerless: pobieranie, przechowywanie i udostępnianie haseł oraz kluczy API w ekosystemie Heyasa.",
   "base_url": "https://lockerless.com",
   "identity": {
@@ -63,6 +63,7 @@
             "ssh_key",
             "database",
             "oauth_client",
+            "passkey",
             "custom"
           ]
         },
@@ -82,7 +83,10 @@
             "client_secret",
             "private_key",
             "passphrase",
-            "totp_secret"
+            "totp_secret",
+            "rp_id",
+            "credential_id",
+            "user_handle"
           ]
         },
         {
@@ -154,6 +158,18 @@
           "name": "totp_secret",
           "required": false,
           "secret": true
+        },
+        {
+          "name": "rp_id",
+          "required": false
+        },
+        {
+          "name": "credential_id",
+          "required": false
+        },
+        {
+          "name": "user_handle",
+          "required": false
         },
         {
           "name": "note",
@@ -278,7 +294,10 @@
             "client_secret",
             "private_key",
             "passphrase",
-            "totp_secret"
+            "totp_secret",
+            "rp_id",
+            "credential_id",
+            "user_handle"
           ]
         }
       ],
@@ -431,7 +450,10 @@
             "client_secret",
             "private_key",
             "passphrase",
-            "totp_secret"
+            "totp_secret",
+            "rp_id",
+            "credential_id",
+            "user_handle"
           ]
         },
         {
@@ -502,7 +524,10 @@
             "client_secret",
             "private_key",
             "passphrase",
-            "totp_secret"
+            "totp_secret",
+            "rp_id",
+            "credential_id",
+            "user_handle"
           ]
         },
         {
@@ -596,7 +621,10 @@
             "client_secret",
             "private_key",
             "passphrase",
-            "totp_secret"
+            "totp_secret",
+            "rp_id",
+            "credential_id",
+            "user_handle"
           ]
         },
         {

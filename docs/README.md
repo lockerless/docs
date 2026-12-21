@@ -1,6 +1,6 @@
 # Documentation `lockerless/docs`
 
-Static MkDocs Material site for [docs.lockerless.com](https://docs.lockerless.com/), pinned to API Contract `0.17.0` ([`contract/lockerless.api.json`](../contract/lockerless.api.json)).
+Static MkDocs Material site for [docs.lockerless.com](https://docs.lockerless.com/), pinned to API Contract `0.18.0` ([`contract/lockerless.api.json`](../contract/lockerless.api.json)).
 
 ## Documentation Index
 
