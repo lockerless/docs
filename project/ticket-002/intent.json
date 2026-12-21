@@ -1,0 +1,104 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Add docs governance files, error catalog, README links, and workstream ownership",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/docs.json",
+    ".governance/local-ci-publication.json",
+    ".governance/manifest.json",
+    ".governance/standard-requirements.json",
+    "README.md",
+    "errors/README.md",
+    "errors/catalog.v1.json",
+    "errors/runbooks/LOCKERLESSDOCS-CONTRACT-DRIFT.md",
+    "errors/runbooks/LOCKERLESSDOCS-DEPLOY-PATH-REQUIRED.md",
+    "errors/runbooks/LOCKERLESSDOCS-SITE-MISSING.md",
+    "errors/runbooks/LOCKERLESSDOCS-SSH-KEY-MISSING.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "717167a670c125b0b3f142ccc947e30c30284c14",
+    "targetBranch": "main",
+    "outcome": "Add standard-requirements.json, local-ci-publication.json, docs.json, wellmanifest/logs error catalog (4 LOCKERLESSDOCS runbooks), README links, and integration workstream ownership for mkdocs/contract/scripts/deploy paths.",
+    "nonGoals": [
+      "Modify MkDocs site pages or deploy workflow."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxAffectedComponents": 3,
+      "maxImplementationFiles": 12,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Register required standards, enable all-repo local CI publication policy, adopt wellmanifest/logs v1 catalog and wellmanifest/docs metadata, and assign documentation toolchain paths to integration.",
+      "components": [
+        {
+          "name": "governance-registration",
+          "paths": [
+            ".governance/standard-requirements.json",
+            ".governance/local-ci-publication.json",
+            ".governance/docs.json",
+            ".governance/manifest.json"
+          ]
+        },
+        {
+          "name": "logs-catalog",
+          "paths": [
+            "errors/README.md",
+            "errors/catalog.v1.json",
+            "errors/runbooks/LOCKERLESSDOCS-CONTRACT-DRIFT.md",
+            "errors/runbooks/LOCKERLESSDOCS-DEPLOY-PATH-REQUIRED.md",
+            "errors/runbooks/LOCKERLESSDOCS-SITE-MISSING.md",
+            "errors/runbooks/LOCKERLESSDOCS-SSH-KEY-MISSING.md"
+          ]
+        },
+        {
+          "name": "readme-links",
+          "paths": [
+            "README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert through protected review."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "standard.logs_check error-adoption --catalog errors/catalog.v1.json",
+          "./project/governance-check.sh --base origin/main --head HEAD",
+          "python3 scripts/sync-contract.py --check",
+          "mkdocs build --strict"
+        ],
+        "evidence": "logs_check valid=true (4 definitions), GOV-PASS, docs match the contract, mkdocs strict passes."
+      }
+    ]
+  }
+}

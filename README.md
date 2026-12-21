@@ -48,3 +48,8 @@ DEPLOY_PATH=/var/www/vhosts/lockerless.com/docs.lockerless.com \
 DEPLOY_OWNER=lockerless.com_j22g8dss0l \
   ./deploy/deploy-docs.sh --apply
 ```
+
+## Documentation & Operational Errors
+
+- [Documentation Index](docs/README.md) — `mkdocs-material` pages and API contract alignment
+- [Operational Error Catalog](errors/README.md) — `wellmanifest/logs` deployment and contract runbooks
