@@ -113,4 +113,3 @@ jobs:
         run: |
           ./deploy/deploy-docs.sh
           ./deploy/deploy-docs.sh --apply
-          retention-days: 14
