@@ -69,3 +69,6 @@ markdown_extensions:
 
 plugins:
   - search
+
+exclude_docs: |
+  README.md
